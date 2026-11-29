@@ -176,7 +176,7 @@ export const OFFICIAL_TOPICS = [
     ["Combien d'os compte le squelette humain adulte ?", '206', '186', '226', '256'],
   ]),
 
-  T('capitales', 'Capitales du monde', '🏛️', '#7c5cff', 'Géographie', 'Le tour du monde en sept questions', 31877, [
+  T('capitales', 'Capitales du monde', '🏛️', '#7c5cff', 'Géographie', 'Tous les pays du monde, leurs capitales et leurs pièges', 31877, [
     ['Quelle est la capitale du Canada ?', 'Ottawa', 'Toronto', 'Montréal', 'Vancouver'],
     ['Quelle est la capitale de la Turquie ?', 'Ankara', 'Istanbul', 'Izmir', 'Antalya'],
     ['Quelle est la capitale du Brésil ?', 'Brasília', 'Rio de Janeiro', 'São Paulo', 'Salvador'],
