@@ -2295,3 +2295,8 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
   filter: drop-shadow(0 0 4px #7cf3ffcc) drop-shadow(0 2px 2px #000c); }
 .tq-skin-epave .tq-slot .tq-cimg { width: 78%; height: auto; transform: translateY(-10%); }
 .tq-skin-epave .tq-slot.t-general .tq-cimg { width: 58%; }
+/* Épave : les cases et les pions suivent la perspective peinte (plus petits vers le haut) */
+.tq-skin-epave .tq-slot { width: calc(6.6% * var(--s, 1)); }
+.tq-skin-epave .tq-tint { width: calc(5.5% * var(--s, 1)); }
+.tq-skin-epave .tq-track .tq-figure, .tq-skin-epave .tq-track .tq-figure.active { width: calc(9.6% * var(--s, 1)); }
+.tq-skin-epave .tq-flood i { width: calc(7px * var(--s, 1)); height: calc(9px * var(--s, 1)); }

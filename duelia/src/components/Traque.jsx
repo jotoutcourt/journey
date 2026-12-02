@@ -555,6 +555,8 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
   const B = BOARDS[v.map] || BOARDS.recif
   const last = B.pts.length - 1
   const at = (i) => B.pts[Math.min(last, Math.max(0, i))]
+  // taille relative d'une case (plateau peint en perspective) ; les pions suivent plus doucement
+  const sc = (i) => B.scale?.[Math.min(last, Math.max(0, i))] ?? 1
   const epave = v.map === 'epave'
   const followSeat = v.phase === 'duelroll' ? v.data?.loser : v.data?.fx?.duel ? v.data.fx.seat : v.data?.seat ?? v.turn
   // pendant le zoom, la caméra reste fixée au milieu du trajet (mouvement fluide, sans à-coups)
@@ -596,8 +598,8 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
           return (
             <Fragment key={i}>
               {/* teinte fondue dans la pierre peinte (garde les reflets et l'ombre de l'illustration) */}
-              {c.t !== 'general' && <i className={`tq-tint t-${c.t}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--oc': own.length ? SEAT_COLORS[own[0]] : undefined }} />}
-              <div className={`tq-slot t-${c.t}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--oc': own.length ? SEAT_COLORS[own[0]] : undefined }}
+              {c.t !== 'general' && <i className={`tq-tint t-${c.t}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--s': sc(i), '--oc': own.length ? SEAT_COLORS[own[0]] : undefined }} />}
+              <div className={`tq-slot t-${c.t}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--s': sc(i), '--oc': own.length ? SEAT_COLORS[own[0]] : undefined }}
                 title={c.t === 'spec' || c.t === 'general' ? `${CELL_LABEL[c.t]} · ${t?.name}` : CELL_LABEL[c.t]}>
                 {CASE_IMG.has(c.t) ? <img className="tq-cimg" src={sk(`/traque/ico/case-${c.t}.webp`)} alt="" draggable="false" /> : <span className="tq-ico">{CELL_ICON[c.t] ?? '?'}</span>}
                 {c.t === 'leak' && <span className="tq-flood" aria-label={`Niveau d'eau ${v.flood?.[i] || 0} sur 3`}>{[0, 1, 2].map(k => <i key={k} className={k < (v.flood?.[i] || 0) ? 'on' : ''} />)}</span>}
@@ -616,7 +618,7 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
           const off = [(k - (mates.length - 1) / 2) * Math.min(6.4, 30 / mates.length), 0]
           const rs = (v.reacts || []).filter(r => r.seat === p.seat)
           return <Fragment key={p.seat}>{rs.map(r => <span key={r.id} className="tq-react" style={{ left: `${x * 100 + off[0]}%`, top: `${y * 100 + off[1]}%` }}>{r.e}</span>)}<img src={pawnImg(p.pawn, p.seat)} alt="" className={`tq-figure ${p.seat === v.turn ? 'active' : ''} ${p.ghost ? 'ghost' : ''}`}
-            style={{ '--c': SEAT_COLORS[p.seat], left: `${x * 100 + off[0]}%`, top: `${y * 100 + off[1]}%` }} /></Fragment>
+            style={{ '--c': SEAT_COLORS[p.seat], '--s': 0.4 + 0.6 * sc(pos), left: `${x * 100 + off[0] * sc(pos)}%`, top: `${y * 100 + off[1]}%` }} /></Fragment>
         })}
       </div>
     </div>
