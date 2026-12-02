@@ -75,6 +75,8 @@ export const PAWNS = [
   { id: 'marge', name: 'Marge' },
 ].map(p => ({ ...p, img: `/traque/pions/${p.id}.webp` }))
 // les 4 premières figurines sont offertes ; les autres se débloquent au hasard (figurine mystère, 20 lingots)
+// Pions exclusifs du calendrier de l'Avent (images à ajouter dans public/traque/pions/ et pions-hd/)
+export const ADVENT_PAWNS = []
 export const FREE_PAWNS = ['stitch', 'araignee', 'pirate', 'dino']
 export const PAWN_PRICE = 20
 export const pawnImg = (id, seat) => `/traque/pions/${id || PAWNS[seat % PAWNS.length].id}.webp`

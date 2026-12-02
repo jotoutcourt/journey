@@ -32,7 +32,8 @@ export function TopicTile({ topic, onClick, sub, price }) {
 }
 
 /* ---------------- Accueil ---------------- */
-export function Home({ go, wallet, onSolo, oxygen, missions, onTraque, traqueResume }) {
+export function Home({ go, wallet, onSolo, oxygen, missions, onTraque, traqueResume, advent, onAdvent }) {
+  const adventLeft = advent && advent.today > 0 ? Array.from({ length: advent.today }, (_, k) => k + 1).filter(d => !advent.claimed.includes(d)).length : 0
   const [choose, setChoose] = useState(false)
   const modesRef = useRef(null)
   // un appui en dehors des boutons Solo / À deux fait revenir « Les Trappes du Kraken » (sans gêner l'appui sur les boutons, iPhone compris)
@@ -61,6 +62,12 @@ export function Home({ go, wallet, onSolo, oxygen, missions, onTraque, traqueRes
         <h1 className="kraken-sign-img"><img src="/decor/pancarte.webp" alt="Kraken" draggable="false" /></h1>
         <p className="kh-pitch">Avancez sur le plateau entre amis, remplissez le trésor… et soyez le premier à <b>tuer le Kraken</b> pour tout rafler.</p>
         <span className="kh-sep" aria-hidden="true">☠</span>
+        {advent && advent.today > 0 && (
+          <button className={`kh-advent ${adventLeft ? 'has' : ''}`} onClick={onAdvent}>
+            <span aria-hidden="true">🎄</span><b>Calendrier de l'Avent</b>
+            {adventLeft > 0 ? <em>{adventLeft === 1 ? '1 case à ouvrir' : `${adventLeft} cases à ouvrir`}</em> : <em className="ok">À demain !</em>}
+          </button>
+        )}
         {wallet?.daily_bonus && <span className="bh-bonus">🎁 +5 lingots sur ta première partie du jour</span>}
         <button className="kh-imgbtn" onClick={traqueResume || onTraque} aria-label={traqueResume ? 'Reprendre la Chasse au Kraken' : 'La Chasse au Kraken, jeu de plateau de 2 à 8 joueurs'}>
           <img src="/accueil/btn-chasse.webp" alt="" draggable="false" />

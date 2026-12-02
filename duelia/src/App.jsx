@@ -24,6 +24,7 @@ import { Party, PartyInviteBanner } from './components/Party.jsx'
 import { Traque, TraqueInviteBanner } from './components/Traque.jsx'
 import { OxygenInline, OxygenSheet } from './components/Oxygen.jsx'
 import { Shop, StarterPick } from './components/Shop.jsx'
+import Advent, { SnowDecor } from './components/Advent.jsx'
 import { priceOf, isLockable } from './lib/shop.js'
 import { buildButin } from './lib/butin.js'
 import { ChatList, ChatThread } from './components/Chat.jsx'
@@ -237,14 +238,16 @@ export default function App() {
     const id = setTimeout(() => setReleaseClock(Date.now()), Math.min(next - releaseClock + 500, 2 ** 31 - 1))
     return () => clearTimeout(id)
   }, [releaseClock])
+  // thèmes du calendrier de l'Avent : visibles une fois débloqués par leur case
+  const [adventTopics, setAdventTopics] = useState([])
   const topics = useMemo(() => [
-    ...OFFICIAL_TOPICS.filter(t => !t.releaseAt || t.releaseAt <= releaseClock), ...COMMUNITY_SEED,
+    ...OFFICIAL_TOPICS.filter(t => (t.advent ? adventTopics.includes(t.id) : !t.releaseAt || t.releaseAt <= releaseClock)), ...COMMUNITY_SEED,
     ...st.custom.map(t => (t.own && myName ? { ...t, by: myName } : t)),
-  ], [st.custom, myName, releaseClock])
+  ], [st.custom, myName, releaseClock, adventTopics])
   const byId = useCallback((id) => topics.find(t => t.id === id), [topics])
   // « Depuis ta dernière connexion » : les thèmes officiels sortis depuis la dernière ouverture de l'appli
   const [newTopics, setNewTopics] = useState(() => {
-    const ids = OFFICIAL_TOPICS.filter(t => !t.releaseAt || t.releaseAt <= Date.now()).map(t => t.id)
+    const ids = OFFICIAL_TOPICS.filter(t => !t.advent && (!t.releaseAt || t.releaseAt <= Date.now())).map(t => t.id)
     try {
       const raw = localStorage.getItem('kraken-known-topics')
       localStorage.setItem('kraken-known-topics', JSON.stringify(ids))
@@ -733,7 +736,14 @@ export default function App() {
   const noOxygen = (e) => /oxygène/.test(e?.message || '')
 
   // Boutique : thèmes débloqués (le serveur fait foi). Tant qu'on ne sait pas, rien n'est verrouillé.
-  const [unlocks, setUnlocks] = useState(null)
+  const [unlocks, setUnlocksRaw] = useState(null)
+  const setUnlocks = useCallback((u) => {
+    setUnlocksRaw(u)
+    const ids = OFFICIAL_TOPICS.filter(t => t.advent && u?.topics?.includes(t.id)).map(t => t.id)
+    setAdventTopics(a => (a.join() === ids.join() ? a : ids))
+  }, [])
+  // Calendrier de l'Avent : état (cases ouvertes, jour J) pour le badge de l'accueil
+  const [advent, setAdvent] = useState(null)
   // Appli installée : on propose d'activer les notifications dès l'accueil (au plus 3 fois, espacées)
   const [notifAsk, setNotifAsk] = useState(false)
   const askReady = route.name === 'home' && !!st.profile && unlocks && !unlocks.needs_pick
@@ -754,8 +764,9 @@ export default function App() {
     if (!('setAppBadge' in navigator)) return
     ;(waiting > 0 ? navigator.setAppBadge(Math.min(waiting, 99)) : navigator.clearAppBadge()).catch(() => {})
   }, [waiting])
-  const refreshUnlocks = useCallback(() => api.getUnlocks().then(u => { if (u) setUnlocks(u) }).catch(() => {}), [])
+  const refreshUnlocks = useCallback(() => api.getUnlocks().then(u => { if (u) setUnlocks(u) }).catch(() => {}), [setUnlocks])
   useEffect(() => { if (account.status === 'online') refreshUnlocks() }, [account.status, refreshUnlocks])
+  useEffect(() => { if (account.status === 'online' && route.name === 'home') api.adventState().then(a => { if (a) setAdvent(a) }).catch(() => {}) }, [account.status, route.name])
   // anciens joueurs : on garde les thèmes suivis ou joués avant l'ouverture de la boutique (une fois)
   useEffect(() => {
     if (!unlocks?.veteran || st.shopClaimed) return
@@ -1069,6 +1080,10 @@ export default function App() {
     case 'profile': view = <Profile st={st} topics={topics} update={update} go={go} account={account} onMakeCode={getRecoveryCode} onRecover={recoverAccount} push={push} onPush={onPush} onFriends={() => go({ name: 'friends' })} friendCount={social.social?.friends?.length} onBook={() => go({ name: 'book' })} />; break
     case 'book': view = <StickerBook key={route.friend?.player_id || 'me'} playerId={route.friend?.player_id} editable={!route.friend} topics={topics} onToast={setToast}
       title={route.friend ? `Livre de ${route.friend.name}` : 'Mon livre de stickers'} onBack={() => go(route.friend ? { name: 'friend', friend: route.friend } : { name: 'profile' })} />; break
+    case 'avent': view = <Advent state={advent} setState={setAdvent} onBack={() => go({ name: 'home' })}
+      onWallet={(w) => { if (w) { setWallet(w); setWalletAt(Date.now()) } }} onUnlocks={(u) => { if (u) setUnlocks(u) }}
+      decorOn={!!st.settings.decorNoel} onDecor={(on) => update(s => ({ ...s, settings: { ...s.settings, decorNoel: on } }))}
+      onOpenTopic={(id) => go({ name: 'topic', id })} />; break
     case 'shop': view = <Shop topics={topics} wallet={wallet} online={online && account.status === 'online'} isLocked={(t) => lockPrice(t) > 0}
       onUnlock={unlock} onOpen={(t) => go({ name: 'topic', id: t.id })} onBack={() => go({ name: 'home' })} />; break
     case 'traque': view = <Traque key={route.gameId} gameId={route.gameId} topics={topics} friends={social.social?.friends || []} onWallet={refreshWallet} onExit={() => go({ name: 'home' })} />; break
@@ -1162,14 +1177,15 @@ export default function App() {
         onTopic={() => (byId(topic.id) ? go({ name: 'topic', id: topic.id }) : go({ name: 'topics' }))}
         onShare={() => shareText(`${route.data.outcome === 'win' ? 'Victoire' : 'Duel'} ${route.data.myScore}–${route.data.oppScore} contre ${route.opponent.name} sur « ${topic.name} » dans Kraken !`)} />
     ); break
-    default: view = <Home st={st} topics={topics} go={go} wallet={wallet} onSolo={startSolo} onTraque={startTraque} traqueResume={traqueResume ? () => go({ name: 'traque', gameId: traqueResume }) : null} missions={<MissionsChip data={missions} onOpen={() => setMissionsOpen(true)} />}
+    default: view = <Home st={st} topics={topics} go={go} wallet={wallet} onSolo={startSolo} onTraque={startTraque} traqueResume={traqueResume ? () => go({ name: 'traque', gameId: traqueResume }) : null} advent={advent} onAdvent={() => go({ name: 'avent' })} missions={<MissionsChip data={missions} onOpen={() => setMissionsOpen(true)} />}
       oxygen={<OxygenInline wallet={wallet} at={walletAt} onRefill={refill} onDue={refreshWallet} />} />
   }
-  if (!view) view = <Home st={st} topics={topics} go={go} wallet={wallet} onSolo={startSolo} onTraque={startTraque} traqueResume={traqueResume ? () => go({ name: 'traque', gameId: traqueResume }) : null} missions={<MissionsChip data={missions} onOpen={() => setMissionsOpen(true)} />}
+  if (!view) view = <Home st={st} topics={topics} go={go} wallet={wallet} onSolo={startSolo} onTraque={startTraque} traqueResume={traqueResume ? () => go({ name: 'traque', gameId: traqueResume }) : null} advent={advent} onAdvent={() => go({ name: 'avent' })} missions={<MissionsChip data={missions} onOpen={() => setMissionsOpen(true)} />}
     oxygen={<OxygenInline wallet={wallet} at={walletAt} onRefill={refill} onDue={refreshWallet} />} />
 
   return (
-    <div className={`app ${fullscreen ? 'full' : ''}`}>
+    <div className={`app ${fullscreen ? 'full' : ''} ${st.settings.decorNoel ? 'decor-noel' : ''}`}>
+      {st.settings.decorNoel && !['duel', 'match', 'traque', 'butingame'].includes(route.name) && <SnowDecor />}
       <main ref={viewRef} className="view"><div key={route.name + (route.id || '')}>{view}</div></main>
       {toast && <div className="toast" role="status">{toast}</div>}
       {notes.length > 0 && !['duel', 'match'].includes(route.name) && (
