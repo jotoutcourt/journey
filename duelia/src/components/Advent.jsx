@@ -42,7 +42,7 @@ export default function Advent({ onBack, onWallet, onUnlocks, decorOn, onDecor, 
       <div className="av-snow" aria-hidden="true">{Array.from({ length: 24 }, (_, k) => <i key={k} style={{ '--x': `${(k * 41) % 100}%`, '--d': `${7 + (k % 5)}s`, '--w': `${(k * 0.9) % 7}s`, '--s': `${4 + (k % 4) * 2}px` }} />)}</div>
       <header className="av-head">
         <button className="back" onClick={onBack} aria-label="Retour">‹</button>
-        <h2>Calendrier de l'Avent</h2>
+        <h2 className="av-title"><img src="/avent/titre.webp" alt="Calendrier de l'Avent" draggable="false" /></h2>
       </header>
       <p className="av-sub">{today > 0 ? <>Une case par jour jusqu'au 24 décembre. Tu as raté un jour ? Les cases passées restent ouvrables.</> : today === 0 ? 'Le calendrier ouvre très bientôt, reviens ce soir !' : 'Le calendrier est terminé. À l\'année prochaine !'}</p>
 

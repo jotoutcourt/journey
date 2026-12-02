@@ -63,8 +63,8 @@ export function Home({ go, wallet, onSolo, oxygen, missions, onTraque, traqueRes
         <p className="kh-pitch">Avancez sur le plateau entre amis, remplissez le trésor… et soyez le premier à <b>tuer le Kraken</b> pour tout rafler.</p>
         <span className="kh-sep" aria-hidden="true">☠</span>
         {advent && advent.today > 0 && (
-          <button className={`kh-advent ${adventLeft ? 'has' : ''}`} onClick={onAdvent}>
-            <span aria-hidden="true">🎄</span><b>Calendrier de l'Avent</b>
+          <button className={`kh-advent-img ${adventLeft ? 'has' : ''}`} onClick={onAdvent} aria-label={`Calendrier de l'Avent${adventLeft ? `, ${adventLeft} case${adventLeft > 1 ? 's' : ''} à ouvrir` : ''}`}>
+            <img src="/avent/titre.webp" alt="" draggable="false" />
             {adventLeft > 0 ? <em>{adventLeft === 1 ? '1 case à ouvrir' : `${adventLeft} cases à ouvrir`}</em> : <em className="ok">À demain !</em>}
           </button>
         )}
