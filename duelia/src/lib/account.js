@@ -225,6 +225,10 @@ export const traqueBack = (id) => rpc('traque_back', { p_game: id })
 export const traqueResumeNow = (id) => rpc('traque_resume_now', { p_game: id })
 export const traqueReact = (id, e) => rpc('traque_react', { p_game: id, p_emoji: e })
 export const traqueCursed = (id, choice) => rpc('traque_cursed', { p_game: id, p_choice: choice })
+export const traqueAim = (id, target) => rpc('traque_aim', { p_game: id, p_target: target })
+export const traqueVote = (id, up) => rpc('traque_vote', { p_game: id, p_up: up })
+export const setTraqueMap = (id, map) => rpc('set_traque_map', { p_game: id, p_map: map })
+export const amAdmin = () => rpc('am_admin')
 
 // Chat entre amis
 export const chatList = () => rpc('chat_list')

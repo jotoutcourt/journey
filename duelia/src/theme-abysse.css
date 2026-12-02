@@ -2258,3 +2258,29 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 .kh-advent-img em.ok { background: #fff; color: #1f7a46; border-color: #1f7a46; }
 .av-head h2.av-title { flex: 1; margin: 0; padding-right: 36px; text-shadow: none; }
 .av-title img { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+
+/* ===== Plateau 2 : l'Épave du Léviathan ===== */
+.tq-maps { margin: 8px 16px; padding: 10px 12px; border-radius: 14px; background: rgba(40, 20, 90, .55); border: 1px solid rgba(160, 120, 255, .4); }
+.tq-maps > b { display: block; font-size: 14px; margin-bottom: 6px; }
+.tq-maps small { opacity: .7; font-weight: 600; }
+.tq-maps > div { display: flex; gap: 8px; }
+.tq-maps button { flex: 1; padding: 9px 6px; border-radius: 12px; border: 2px solid rgba(255,255,255,.15); background: rgba(0,0,0,.25); color: #fff; font: inherit; font-size: 13px; font-weight: 700; }
+.tq-maps button.on { border-color: #7cf3ff; background: linear-gradient(135deg, #2b5bd8, #7a2bd8); box-shadow: 0 0 12px rgba(124,243,255,.5); }
+.tq-skin-epave .tq-track { background-size: 100% 100% !important; background-repeat: no-repeat !important; background-color: #02100f; }
+.tq-skin-epave .tq-hud .tq-banner { background-image: url(/traque/epave/plaque.webp); }
+.tq-skin-epave .tq-quiz, .tq-skin-epave .tq-quiz::after { background-image: url(/traque/epave/cadre-question.webp); }
+.tq-skin-epave .tq-quiz { background: url(/traque/epave/cadre-question.webp) center / 100% 100% no-repeat, linear-gradient(#071a2ef0, #0b0a30f0) center / 80% 80% no-repeat; }
+.tq-skin-epave .tq-tint { opacity: .35; }
+.tq-deco.ep-fish { width: 34%; opacity: .85; animation: ep-swim 9s ease-in-out infinite; pointer-events: none; }
+.tq-deco.ep-siren { width: 30%; opacity: .8; animation: ep-float 7s ease-in-out infinite; pointer-events: none; }
+@keyframes ep-swim { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(6%, -2%) } }
+@keyframes ep-float { 0%, 100% { transform: translate(0, 0) rotate(-3deg) } 50% { transform: translate(-4%, 3%) rotate(3deg) } }
+.tq-flood { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); display: flex; gap: 2px; }
+.tq-flood i { width: 7px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: rgba(255,255,255,.25); border: 1px solid #7cf3ff; }
+.tq-flood i.on { background: #2fb7ff; box-shadow: 0 0 6px #2fb7ff; }
+.tq-eyes-row { display: flex; gap: 10px; justify-content: center; margin: 4px 0; }
+.tq-eyes-row i { width: 30px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #000 0 22%, #3dffb0 24% 55%, #0a5a3d 70%); box-shadow: 0 0 12px #3dffb0; transition: all .4s; }
+.tq-eyes-row i.shut { background: #2a1a10; box-shadow: none; height: 4px; margin-top: 7px; border-radius: 4px; }
+.tq-stolen { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); z-index: 3; font-weight: 900; color: #ff8a8a; background: rgba(0,0,0,.6); padding: 4px 12px; border-radius: 999px; animation: av-pop .4s; }
+.tq-vote-row { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+.tq-cursed-title.ico { width: 84px; height: 84px; object-fit: contain; }

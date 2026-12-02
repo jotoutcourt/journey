@@ -17,14 +17,18 @@ export const ITEMS = {
   vol: { icon: '🦝', name: 'Vol', desc: 'Prends 5 perles à un adversaire', target: true },
   echange: { icon: '🔄', name: 'Échange', desc: 'Échange ta place avec un adversaire', target: true },
   harpon: { icon: '🔱', name: 'Harpon', desc: 'Repousse le requin une fois, tout seul (+3 perles)', target: false, passive: true },
+  cle: { icon: '🗝️', name: 'Clé', desc: 'Ouvre une cale verrouillée, toute seule (10 perles ou un objet rare)', target: false, passive: true },
 }
-export const ITEM_COST = { double: 6, ancre: 5, joker: 4, vol: 5, echange: 8, harpon: 7 }
-export const CELL_ICON = { shop: '🏪', start: '⚓', truce: '🤝', chest: '💰', current: '🌊', tentacle: '🐙', shortcut: '🚪', lair: '💀', crab: '🦀', bubble: '🫧', puffer: '🐡', whirl: '🌀', cursed: '🎁', shark: '🦈' }
+export const ITEM_COST = { double: 6, ancre: 5, joker: 4, vol: 5, echange: 8, harpon: 7, cle: 5 }
+export const CELL_ICON = { shop: '🏪', start: '⚓', truce: '🤝', chest: '💰', current: '🌊', tentacle: '🐙', shortcut: '🚪', lair: '💀', crab: '🦀', bubble: '🫧', puffer: '🐡', whirl: '🌀', cursed: '🎁', shark: '🦈', cannon: '💣', hatch: '🪜', hold: '🔒', crew: '👻', leak: '💧' }
 export const CELL_LABEL = {
   shop: 'Boutique : on s\'y arrête en passant pour acheter des objets', start: 'Départ', general: 'Question', spec: 'Spécialité', truce: 'Trêve : défi commun pour remplir le trésor', chest: 'Coffre : des perles',
   current: 'Courant : ±2 cases', crab: 'Crabe farceur : échange de place avec un joueur au hasard', bubble: 'Bulle : ton prochain dé compte double (sans arrêt en boutique)',
   puffer: 'Poisson-ballon (une seule fois) : +2 perles pour les autres, -2 pour toi', whirl: 'Tourbillon (une seule fois) : tous les pions sont mélangés', cursed: 'Coffre maudit : 3 coffres, perles, objet… ou tentacule',
   shark: 'Requin : 2 questions de survie, une bonne réponse suffit… sinon tu deviens un fantôme', tentacle: 'Tentacule : événement surprise', shortcut: 'Raccourci : question difficile, +5 cases', lair: 'Antre du Kraken',
+  cannon: 'Canon : tu tires sur l\'adversaire de ton choix, il recule de 3 cases', hatch: 'Écoutille : pile ou face, tu montes (+6) ou tu dégringoles (-6) d\'un pont',
+  hold: 'Cale verrouillée : avec une clé, 10 perles ou un objet rare', crew: 'Équipage fantôme : les autres votent pour te faire avancer ou reculer de 2 cases',
+  leak: 'Voie d\'eau : l\'eau monte à chaque tour de table ; au 3e niveau, tout ce qui est dessus recule de 5 cases',
 }
 
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }

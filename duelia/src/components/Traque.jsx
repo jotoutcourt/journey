@@ -9,7 +9,7 @@ import { ResinPawn } from './PawnCollection.jsx'
 import * as api from '../lib/account.js'
 import { sfx } from '../lib/sound.js'
 import { useGroupVoice } from '../lib/groupVoice.js'
-import { BOARD_PTS, BOARD_RATIO } from '../lib/traqueBoard.js'
+import { BOARDS } from '../lib/traqueBoard.js'
 import { SEAT_COLORS, pickGeneral, FREE_PAWNS, PAWN_PRICE, ITEMS, ITEM_COST, CELL_ICON, CELL_LABEL, buildPool, topicMeta, randomTopics, PAWNS, pawnImg } from '../lib/traque.js'
 
 const errText = (e) => (e?.message || '').replace(/^.*?: /, '') || 'Pas de connexion.'
@@ -75,12 +75,13 @@ export function Traque({ gameId, topics, friends = [], onExit, onWallet }) {
   if (v.status === 'cancelled') return (
     <div className="screen traque center"><p>La partie a été annulée.</p><button className="btn btn-primary" onClick={onExit}>Retour</button></div>
   )
+  const skin = applySkin(v.map)
   const body = v.status === 'paused'
     ? <PausedRoom v={v} gameId={gameId} act={act} onExit={onExit} vc={vc} />
     : v.status === 'lobby'
     ? <TraqueLobby v={v} gameId={gameId} officials={officials} topics={topics} friends={friends} act={act} onExit={onExit} onWallet={onWallet} vc={vc} />
     : <TraqueBoard v={v} gameId={gameId} act={act} onExit={onExit} vc={vc} />
-  return <>{body}{toast && <div className="toast" role="status">{toast}</div>}</>
+  return <div className={`tq-skin-${skin}`}>{body}{toast && <div className="toast" role="status">{toast}</div>}</div>
 }
 
 /* ---------- Partie en pause : on attend que tout le monde revienne ---------- */
@@ -167,6 +168,9 @@ function TraqueLobby({ v, gameId, officials, topics, friends, act, onExit, onWal
   const myPawn = me?.pawn || PAWNS[v.me % PAWNS.length].id
   const [pawnSheet, setPawnSheet] = useState(false)
   const [seatMenu, setSeatMenu] = useState(false)
+  // choix du plateau : réservé aux admins tant que le plateau 2 est en test
+  const [admin, setAdmin] = useState(false)
+  useEffect(() => { if (v.host) api.amAdmin().then(a => setAdmin(a === true)).catch(() => {}) }, [v.host])
   return (
     <div className="screen traque lobby tq-lobby2">
       <header className="top">
@@ -202,6 +206,17 @@ function TraqueLobby({ v, gameId, officials, topics, friends, act, onExit, onWal
           {voice.needTap && <button className="btn btn-small btn-ghost" onClick={voice.unlock}>🔊</button>}
         </> : <span><b>🎙️ Vocal du salon</b><small>Il s'active dès qu'un ami a rejoint.</small></span>}
       </div>
+
+      {v.host && admin && (
+        <div className="tq-maps">
+          <b>Plateau <small>(test admin)</small></b>
+          <div>
+            {[['recif', '🐙 Le Récif du Kraken'], ['epave', '🐉 L\'Épave du Léviathan']].map(([id, name]) => (
+              <button key={id} className={(v.map || 'recif') === id ? 'on' : ''} onClick={() => act(() => api.setTraqueMap(gameId, id))}>{name}</button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <ReactBar gameId={gameId} inline />
       <h3 className="tq-ready-title">Pour être paré, choisis ton pion et tes spécialités</h3>
@@ -443,7 +458,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
           <div><b>{me?.name}</b><small><Pearl /> {me?.pearls ?? 0} · case {me?.pos ?? 0}{me?.items?.length ? ` · 🎒 ${me.items.length}` : ''}{me?.bubble ? ' · 🫧' : ''}{me?.ghost ? ' · 👻 fantôme' : ''}</small></div>
         </div>
         <div className="tq-hud-right">
-          <div className="tq-treasure" title="Trésor du Kraken"><span><img src="/traque/ico/case-chest.webp" alt="" /> <b>{v.treasure}</b></span></div>
+          <div className="tq-treasure" title="Trésor du Kraken"><span><img src={sk('/traque/ico/case-chest.webp')} alt="" /> <b>{v.treasure}</b></span></div>
           {peers.length > 0 && <button className={`tq-round-btn mic ${voice.mic}`} onClick={voice.toggleMic} disabled={voice.mic === 'asking' || voice.mic === 'unsupported'} aria-label="Micro">
             {{ on: '🎙️', muted: '🔇', asking: '⏳', denied: '🚫', unsupported: '🚫' }[voice.mic] || '🎙️'}</button>}
           {v.status === 'playing' && !v.pause && <button className="tq-round-btn" aria-label="Reprendre plus tard" title="Reprendre plus tard"
@@ -454,6 +469,8 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
       <div className="tq-banner">
         {v.phase === 'haunt' && myTurn ? <><b>👻 À toi de hanter !</b><small>Choisis un joueur : il reculera du résultat du dé{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</small></>
           : v.phase === 'haunt' ? <><b>👻 {bare(turnP?.name)} hante le plateau…</b><small>Qui va reculer ?</small></>
+          : v.phase === 'aim' ? <><b>💣 Le canon est chargé !</b><small>Qui va prendre le boulet ?</small></>
+          : v.phase === 'vote' ? <><b>👻 L'équipage fantôme vote</b><small>Avancer ou reculer de 2 cases ?</small></>
           : v.phase === 'roll' && myTurn ? <><b>À toi de jouer !</b><small>Lance le dé pour avancer{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</small></>
           : v.phase === 'done' ? <b>Partie terminée</b>
           : <><b style={{ color: SEAT_COLORS[v.turn] }}>{v.phase === 'order' ? 'Qui commence ?' : myTurn ? 'Ton tour' : `Au tour de ${turnP?.name?.replace(/ \((facile|moyen|expert)\)$/, '') || '…'}`}</b><small>{bare((v.log || []).slice(-1)[0]?.t)}</small></>}
@@ -485,7 +502,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
         <ReactBar gameId={gameId} />
         <div className="tq-hud-actions">
           {v.phase === 'roll' && myTurn && <>
-            <button className="tq-round-btn bag" onClick={() => setBag(true)} disabled={!me?.items?.length} aria-label="Mon sac"><img src="/traque/ico/case-shop.webp" alt="" /><i>{me?.items?.length || 0}</i></button>
+            <button className="tq-round-btn bag" onClick={() => setBag(true)} disabled={!me?.items?.length} aria-label="Mon sac"><img src={sk('/traque/ico/case-shop.webp')} alt="" /><i>{me?.items?.length || 0}</i></button>
             <button className="tq-dice-btn" onClick={() => act(() => api.traqueRoll(gameId))}><Die /><b>Lancer le dé</b></button>
           </>}
         </div>
@@ -502,6 +519,8 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
       {(v.phase === 'order' || (v.phase === 'event' && d.fx?.order)) && <OrderRoll key="order" v={v} d={v.phase === 'order' ? d : { ...d, rolls: d.fx.rolls }} done={v.phase !== 'order'} left={left} onRoll={() => act(() => api.traqueOrderRoll(gameId))} />}
       {v.phase === 'haunt' && d.seat === v.me && <Haunt v={v} onPick={(s) => act(() => api.traqueHaunt(gameId, s))} />}
       {v.phase === 'pick' && <Cursed v={v} d={d} left={left} onPick={(i) => act(() => api.traqueCursed(gameId, i))} />}
+      {v.phase === 'aim' && <Aim v={v} d={d} left={left} onPick={(s) => act(() => api.traqueAim(gameId, s))} />}
+      {v.phase === 'vote' && <CrewVote v={v} d={d} left={left} onVote={(up) => act(() => api.traqueVote(gameId, up))} />}
       {v.phase === 'duelroll' && <DuelResult key={`${d.winner}-${d.loser}`} v={v} d={d} onRoll={() => act(() => api.traqueRoll(gameId))} />}
 
       {v.phase === 'intro' && <Intro v={v} d={d} left={left} topicOf={topicOf} onReady={() => act(() => api.traqueReady(gameId))} />}
@@ -533,8 +552,10 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
 function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
   const ref = useRef(null)
   const touchedAt = useRef(0)
-  const last = BOARD_PTS.length - 1
-  const at = (i) => BOARD_PTS[Math.min(last, Math.max(0, i))]
+  const B = BOARDS[v.map] || BOARDS.recif
+  const last = B.pts.length - 1
+  const at = (i) => B.pts[Math.min(last, Math.max(0, i))]
+  const epave = v.map === 'epave'
   const followSeat = v.phase === 'duelroll' ? v.data?.loser : v.data?.fx?.duel ? v.data.fx.seat : v.data?.seat ?? v.turn
   // pendant le zoom, la caméra reste fixée au milieu du trajet (mouvement fluide, sans à-coups)
   const followPos = anchor != null ? Math.round(anchor) : shown[followSeat] ?? v.players.find(p => p.seat === followSeat)?.pos ?? 0
@@ -552,17 +573,22 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
   const [zx, zy] = anchor != null ? at(Math.round(anchor)) : at(followPos)
   return (
     <div className="tq-path" ref={ref} onTouchStart={mark} onWheel={mark} onPointerDown={mark}>
-      <div className={`tq-track ${zoom ? 'zoom' : ''}`} style={{ aspectRatio: BOARD_RATIO, transformOrigin: `${zx * 100}% ${zy * 100}%` }}>
-        {/* décor : tentacules qui sortent de l'eau, requin qui dort à côté de sa case */}
-        <img className="tq-deco tent l" src="/traque/deco-tentacule.webp" alt="" style={{ left: '1%', top: '60%' }} />
-        <img className="tq-deco tent r" src="/traque/deco-tentacule.webp" alt="" style={{ left: '84%', top: '45%' }} />
+      <div className={`tq-track ${zoom ? 'zoom' : ''}`} style={{ aspectRatio: B.ratio, backgroundImage: `url(${B.img})`, transformOrigin: `${zx * 100}% ${zy * 100}%` }}>
+        {/* décor : tentacules qui sortent de l'eau (récif), poisson-lanterne et sirène (épave), requin qui dort à côté de sa case */}
+        {epave ? <>
+          <img className="tq-deco ep-fish" src="/traque/epave/deco-poisson.webp" alt="" style={{ left: '-4%', top: '55%' }} />
+          <img className="tq-deco ep-siren" src="/traque/epave/deco-sirene.webp" alt="" style={{ left: '74%', top: '30%' }} />
+        </> : <>
+          <img className="tq-deco tent l" src="/traque/deco-tentacule.webp" alt="" style={{ left: '1%', top: '60%' }} />
+          <img className="tq-deco tent r" src="/traque/deco-tentacule.webp" alt="" style={{ left: '84%', top: '45%' }} />
+        </>}
         {(() => {
           const k = (v.board || []).findIndex(c => c.t === 'shark')
           if (k < 0) return null
           const [x, y] = at(k)
           return <img className="tq-deco shark" src="/traque/requin-dort.webp" alt="" style={{ left: x < 0.5 ? '2%' : '80%', top: `${y * 100 - 2}%` }} />
         })()}
-        {v.board.slice(0, BOARD_PTS.length).map((c, i) => {
+        {v.board.slice(0, B.pts.length).map((c, i) => {
           if (c.t === 'lair') return null
           const [x, y] = at(i)
           const t = c.topic ? topicOf(c.topic) : null
@@ -573,7 +599,8 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
               {c.t !== 'general' && <i className={`tq-tint t-${c.t}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--oc': own.length ? SEAT_COLORS[own[0]] : undefined }} />}
               <div className={`tq-slot t-${c.t}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--oc': own.length ? SEAT_COLORS[own[0]] : undefined }}
                 title={c.t === 'spec' || c.t === 'general' ? `${CELL_LABEL[c.t]} · ${t?.name}` : CELL_LABEL[c.t]}>
-                {CASE_IMG.has(c.t) ? <img className="tq-cimg" src={`/traque/ico/case-${c.t}.webp`} alt="" draggable="false" /> : <span className="tq-ico">{CELL_ICON[c.t] ?? '?'}</span>}
+                {CASE_IMG.has(c.t) ? <img className="tq-cimg" src={sk(`/traque/ico/case-${c.t}.webp`)} alt="" draggable="false" /> : <span className="tq-ico">{CELL_ICON[c.t] ?? '?'}</span>}
+                {c.t === 'leak' && <span className="tq-flood" aria-label={`Niveau d'eau ${v.flood?.[i] || 0} sur 3`}>{[0, 1, 2].map(k => <i key={k} className={k < (v.flood?.[i] || 0) ? 'on' : ''} />)}</span>}
                 {c.t === 'spec' && t?.icon && <span className="tq-tile-topic">{t.icon}</span>}
               </div>
             </Fragment>
@@ -599,7 +626,19 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
 // Cadre illustré (coraux, bulles) : titre dans la plaque du haut, contenu au centre, bouton dans la plaque du bas
 // Dé en relief (faces à points)
 const TITLE_IMG = { duel: '/traque/titre-duel.webp', truce: '/traque/titre-treve.webp', final: '/traque/titre-final2.webp' }
+const titleImg = (k) => (SKINS.cur === 'epave' && k === 'final' ? null : TITLE_IMG[k] && sk(TITLE_IMG[k]))
 const bare = (s) => (s || '').replace(/ \((facile|moyen|expert)\)/g, '')
+// Habillage du plateau en cours (images propres à l'épave quand elles existent)
+const SKINS = { cur: 'recif' }
+const applySkin = (map) => { SKINS.cur = map === 'epave' ? 'epave' : 'recif'; return SKINS.cur }
+const EPAVE_IMG = new Set(['ico/case-cannon', 'ico/case-chest', 'ico/case-crew', 'ico/case-current', 'ico/case-general', 'ico/case-hatch', 'ico/case-hold', 'ico/case-leak',
+  'ico/case-shop', 'ico/case-shortcut', 'ico/case-spec', 'ico/case-tentacle', 'ico/case-truce', 'ico/obj-ancre', 'ico/obj-double', 'ico/obj-echange', 'ico/obj-joker', 'ico/obj-vol',
+  'titre-victoire', 'titre-coffre-maudit', 'titre-themes', 'titre-duel', 'titre-treve', 'cadre-duel', 'cadre-boutique', 'cadre-question'])
+const sk = (path) => {
+  if (SKINS.cur !== 'epave') return path
+  const k = path.replace(/^\/traque\//, '').replace(/\.webp$/, '')
+  return EPAVE_IMG.has(k) ? `/traque/epave/${k}.webp` : path
+}
 const Pearl = () => <img className="tq-pearl" src="/traque/perle.webp" alt="perles" />
 
 // Résultat du dé : la face vierge illustrée + les points
@@ -611,16 +650,16 @@ function DieFace({ n }) {
 function Die() {
   return <img className="tq-die-img" src="/traque/de.webp" alt="" draggable="false" />
 }
-const CASE_IMG = new Set(['general', 'spec', 'truce', 'chest', 'current', 'tentacle', 'shortcut', 'shop', 'crab', 'bubble', 'cursed', 'puffer', 'whirl', 'shark'])
+const CASE_IMG = new Set(['general', 'spec', 'truce', 'chest', 'current', 'tentacle', 'shortcut', 'shop', 'crab', 'bubble', 'cursed', 'puffer', 'whirl', 'shark', 'cannon', 'hatch', 'hold', 'crew', 'leak'])
 const OBJ_IMG = ['double', 'ancre', 'joker', 'vol', 'echange']
-const Obj = ({ k }) => OBJ_IMG.includes(k) ? <img className="tq-obj" src={`/traque/ico/obj-${k}.webp`} alt="" draggable="false" /> : <span className="tq-obj tq-obj-emo">{ITEMS[k]?.icon || '❔'}</span>
+const Obj = ({ k }) => OBJ_IMG.includes(k) ? <img className="tq-obj" src={sk(`/traque/ico/obj-${k}.webp`)} alt="" draggable="false" /> : <span className="tq-obj tq-obj-emo">{ITEMS[k]?.icon || '❔'}</span>
 
 function Frame({ img = '/traque/cadre-duel.webp', title, children, cta, onClose, className = '', badge, hero }) {
   return (
     <div className={`tq-frame ${className}`}>
       <div className="tq-frame-in">{children}</div>
-      <img className="tq-frame-img" src={img} alt="" draggable="false" />
-      {badge && <img className="tq-frame-badge" src={badge} alt="" draggable="false" />}
+      <img className="tq-frame-img" src={sk(img)} alt="" draggable="false" />
+      {badge && <img className="tq-frame-badge" src={sk(badge)} alt="" draggable="false" />}
       {hero && <div className="tq-frame-hero">{hero}</div>}
       {title && <div className="tq-frame-title">{title}</div>}
       {cta && <div className="tq-frame-cta">{cta}</div>}
@@ -651,7 +690,7 @@ function DuelIntro({ v, d, left, topicOf, onReady }) {
     <div className="tq-center dz">
       <i className="dz-flash" />
       <svg className="dz-bolt" viewBox="0 0 60 140" aria-hidden="true"><path d="M38 0 8 78h20L14 140 52 52H32L46 0z" /></svg>
-      <img className="dz-title" src="/traque/titre-duel.webp" alt="Duel !" />
+      <img className="dz-title" src={sk('/traque/titre-duel.webp')} alt="Duel !" />
       <div className="dz-topic"><TopicIcon topic={t} size={30} /> {t.name}</div>
       <div className="dz-arena">{side(a, 'l')}<span className="dz-vs">VS</span>{side(b, 'r')}</div>
       <p className="dz-rule">{d.count} questions · le perdant recule</p>
@@ -670,6 +709,8 @@ function IntroFrame({ v, d, left, topicOf, onReady }) {
   const reason = d.ctx?.reason
   const info = d.kind === 'duel' ? ['⚔️', 'Duel !', `${d.count} questions · le perdant recule`]
     : d.kind === 'truce' ? ['🤝', 'Trêve !', `${d.count} questions ensemble · on remplit le trésor`]
+    : d.kind === 'boarding' ? ['🏴‍☠️', 'Abordage !', `${d.count} questions pour tout le monde · chaque erreur laisse 2 lingots aux pirates`]
+    : d.kind === 'final' && d.ctx?.boss === 'leviathan' ? ['🐉', 'Le Léviathan !', 'Crève ses 3 yeux : une bonne réponse en crève un, une erreur en rouvre un']
     : d.kind === 'final' ? ['🐙', 'Combat final !', '4 bonnes réponses sur 5 pour tuer le Kraken']
     : reason === 'own' ? ['⭐', 'Ta spécialité !', 'Réussis : +3 cases et +3 perles']
     : reason === 'shortcut' ? ['🚪', 'Raccourci !', 'Réussis : tu sautes 5 cases']
@@ -679,15 +720,15 @@ function IntroFrame({ v, d, left, topicOf, onReady }) {
   return (
     <div className="tq-center dim">
       <div className="tq-intro-stack">
-      {TITLE_IMG[d.kind] && <img className="tq-title-img" src={TITLE_IMG[d.kind]} alt={info[1]} />}
-      <Frame className={`k-${d.kind} ${d.kind === 'solo' ? 'solo' : ''}`} title={d.kind === 'solo' ? null : TITLE_IMG[d.kind] ? t.name : info[1]}
+      {titleImg(d.kind) && <img className="tq-title-img" src={titleImg(d.kind)} alt={info[1]} />}
+      <Frame className={`k-${d.kind} ${d.kind === 'solo' ? 'solo' : ''}`} title={d.kind === 'solo' ? null : titleImg(d.kind) ? t.name : info[1]}
         hero={d.kind === 'solo' && who[0] ? <ResinPawn id={who[0].pawn || PAWNS[who[0].seat % PAWNS.length].id} className="tq-hero" /> : null}
-        badge={d.kind !== 'solo' ? null : reason === 'shark' ? '/traque/requin-attaque.webp' : `/traque/ico/case-${reason === 'own' ? 'spec' : reason === 'shortcut' ? 'shortcut' : 'general'}.webp`}
+        badge={d.kind !== 'solo' ? null : reason === 'shark' ? '/traque/requin-attaque.webp' : sk(`/traque/ico/case-${reason === 'own' ? 'spec' : reason === 'shortcut' ? 'shortcut' : 'general'}.webp`)}
         onClose={() => { setNope(true); setTimeout(() => setNope(false), 2200) }}
         cta={mine && !ready.includes(v.me)
           ? <button onClick={onReady}>Je suis prêt ! ⚡{left != null ? ` ${Math.ceil(left / 1000)} s` : ''}</button>
           : <span>{mine ? 'En attente des autres…' : 'Tu regardes'}{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</span>}>
-        {!TITLE_IMG[d.kind] && <div className={`tq-intro-topic ${d.kind === 'solo' ? 'big' : ''}`}><TopicIcon topic={t} size={d.kind === 'solo' ? 40 : 22} /> {t.name}</div>}
+        {!titleImg(d.kind) && <div className={`tq-intro-topic ${d.kind === 'solo' ? 'big' : ''}`}><TopicIcon topic={t} size={d.kind === 'solo' ? 40 : 22} /> {t.name}</div>}
         {d.kind !== 'solo' && <div className={`tq-intro-who n${who.length}`}>
           {who.map((p, i) => <span key={p.seat} style={{ '--c': SEAT_COLORS[p.seat] }} className={ready.includes(p.seat) || p.bot ? 'ok' : ''}>
             {i > 0 && d.kind === 'duel' && <em>VS</em>}
@@ -721,12 +762,18 @@ function Quiz({ v, d, left, me, topicOf, onAnswer, onJoker }) {
   const inIt = d.seats?.includes(v.me)
   const picked = Array.isArray(mine) ? mine[0] : null
   const total = d.hard ? 9000 : 12000
-  const label = { solo: d.ctx?.reason === 'own' ? '⭐ Ta spécialité' : d.ctx?.reason === 'shortcut' ? '🚪 Raccourci' : d.ctx?.reason === 'shark' ? '🦈 Survie' : '❓ Question', duel: '⚔️ Duel', truce: '🤝 Trêve : remplissez le trésor !', final: '🐙 Combat final' }[d.kind]
+  const boss = d.kind === 'final' && d.ctx?.boss === 'leviathan'
+  // Léviathan : 3 yeux ; bonne réponse = un œil crevé, erreur = un œil qui se rouvre
+  const eyes = boss ? [...Object.entries(hitMap).filter(([k]) => Number(k) !== d.idx).sort((a, b) => a[0] - b[0]).map(([, x]) => x), ...(d.reveal ? [hitNow] : [])]
+    .reduce((e, ok) => (e === 0 ? 0 : ok ? e - 1 : Math.min(3, e + 1)), 3) : 3
+  const lostNow = d.kind === 'boarding' && d.reveal ? (d.seats || []).filter(s => d.ans?.[s]?.[d.idx]?.[0] !== d.c).length * 2 : 0
+  const label = { solo: d.ctx?.reason === 'own' ? '⭐ Ta spécialité' : d.ctx?.reason === 'shortcut' ? '🚪 Raccourci' : d.ctx?.reason === 'shark' ? '🦈 Survie' : '❓ Question', duel: '⚔️ Duel', truce: '🤝 Trêve : remplissez le trésor !', boarding: '🏴‍☠️ Abordage : défendez le trésor !', final: boss ? '🐉 Le Léviathan' : '🐙 Combat final' }[d.kind]
   const who = d.seats?.map(s => s === v.me ? 'Toi' : bare(v.players.find(p => p.seat === s)?.name)).join(' vs ')
   const t = topicOf(d.topic)
   return (
     <div className={`tq-quiz k-${d.kind}`}>
-      {d.kind === 'final' && <KrakenHP hp={4 - hits} />}
+      {d.kind === 'final' && (boss ? <LeviathanEyes n={eyes} /> : <KrakenHP hp={4 - hits} />)}
+      {lostNow > 0 && <div className="tq-stolen">🏴‍☠️ −{lostNow} lingots</div>}
       {d.kind === 'truce' && d.reveal && goldNow > 0 && <GoldRain key={d.idx} n={goldNow} />}
       <div className="tq-quiz-head">
         <span>{label}{d.count > 1 ? ` · ${d.idx + 1}/${d.count}` : ''}</span>
@@ -749,7 +796,7 @@ function Quiz({ v, d, left, me, topicOf, onAnswer, onJoker }) {
         })}
       </div>
       <div className="tq-quiz-foot">
-        {inIt && !d.reveal && picked == null && d.kind !== 'truce' && me?.items?.includes('joker') && !d.removed && <button className="btn btn-small btn-secondary" onClick={onJoker}><Obj k="joker" /> Joker 50/50</button>}
+        {inIt && !d.reveal && picked == null && !['truce', 'boarding'].includes(d.kind) && me?.items?.includes('joker') && !d.removed && <button className="btn btn-small btn-secondary" onClick={onJoker}><Obj k="joker" /> Joker 50/50</button>}
         {!d.reveal && <span className="tq-answered">{d.seats.map(s => <i key={s} title={v.players.find(p => p.seat === s)?.name} className={d.ans?.[s]?.[d.idx] ? 'ok' : ''} style={{ '--c': SEAT_COLORS[s] }} />)}</span>}
         {!inIt && !d.reveal && <small className="muted">Tu regardes…</small>}
       </div>
@@ -762,7 +809,7 @@ function Bag({ me, v, onClose, onUse }) {
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet tq-bag" onClick={e => e.stopPropagation()}>
-        <h2><img className="tq-obj" src="/traque/ico/case-shop.webp" alt="" /> Mon sac · <Pearl /> {me?.pearls} perles</h2>
+        <h2><img className="tq-obj" src={sk('/traque/ico/case-shop.webp')} alt="" /> Mon sac · <Pearl /> {me?.pearls} perles</h2>
         <p className="sheet-sub">Les objets s'achètent dans les boutiques 🏪 du plateau. Utilise-les avant de lancer le dé (le joker, pendant une question).</p>
         <ul>
           {mine.length === 0 && <li><span className="tq-it-ico">🫙</span><div><b>Sac vide</b><small>Arrête-toi à une boutique pour acheter des objets.</small></div><span /></li>}
@@ -969,6 +1016,17 @@ function GoldRain({ n, big = false }) {
 }
 
 // Barre de vie du Kraken (combat final) : elle baisse à chaque bonne réponse, se remplit s'il recrache le joueur
+// Les 3 yeux du Léviathan (crevés au fil des bonnes réponses)
+function LeviathanEyes({ n }) {
+  return (
+    <div className="tq-khp tq-eyes">
+      <span>🐉 Léviathan</span>
+      <div className="tq-eyes-row">{[0, 1, 2].map(k => <i key={k} className={k < n ? 'open' : 'shut'} />)}</div>
+      <small>{n <= 0 ? 'Aveuglé !' : `${n} œil${n > 1 ? 's' : ''} ouvert${n > 1 ? 's' : ''}`.replace('œils', 'yeux')}</small>
+    </div>
+  )
+}
+
 function KrakenHP({ hp, regen = false }) {
   const [shown, setShown] = useState(regen ? 1 : hp)
   useEffect(() => { const id = setTimeout(() => setShown(hp), regen ? 250 : 0); return () => clearTimeout(id) }, [hp, regen])
@@ -1117,7 +1175,7 @@ function Reveal({ ids, topicOf }) {
     <div className="tq-center dim">
       {n != null && <div className="tq-countdown" key={n}>{n}</div>}
       <div className="tq-reveal">
-        <img className="tq-reveal-title" src="/traque/titre-themes.webp" alt="Les thèmes de la chasse" />
+        <img className="tq-reveal-title" src={sk('/traque/titre-themes.webp')} alt="Les thèmes de la chasse" />
         <div className="tq-reveal-grid">
           {ids.map((id, i) => {
             const t = topicOf(id)
@@ -1151,6 +1209,51 @@ function Haunt({ v, onPick }) {
   )
 }
 
+// Canon : le tireur choisit sa cible (elle recule de 3 cases)
+function Aim({ v, d, left, onPick }) {
+  const mine = d.seat === v.me
+  const who = v.players.find(p => p.seat === d.seat)
+  const targets = v.players.filter(p => p.seat !== d.seat && !p.ghost && ['joined', 'bot', 'left'].includes(p.status))
+  return (
+    <div className="tq-center dim">
+      <div className="tq-cursed tq-haunt">
+        <img className="tq-cursed-title ico" src="/traque/epave/ico/case-cannon.webp" alt="" />
+        <h2>{mine ? '💣 Sur qui tires-tu ?' : `💣 ${bare(who?.name)} vise…`}</h2>
+        <p>La cible recule de 3 cases.{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</p>
+        <div className="tq-haunt-row">
+          {targets.map(p => <button key={p.seat} disabled={!mine} onClick={() => onPick(p.seat)} style={{ '--c': SEAT_COLORS[p.seat] }}>
+            <img src={pawnImg(p.pawn, p.seat)} alt="" /><b>{p.seat === v.me ? 'Toi' : bare(p.name)}</b><small>case {p.pos}</small>
+          </button>)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Équipage fantôme : les autres votent pour faire avancer ou reculer le joueur de 2 cases
+function CrewVote({ v, d, left, onVote }) {
+  const who = v.players.find(p => p.seat === d.seat)
+  const mine = d.seat === v.me
+  const voted = d.votes && Object.prototype.hasOwnProperty.call(d.votes, String(v.me))
+  const n = Object.keys(d.votes || {}).length
+  const voters = v.players.filter(p => p.seat !== d.seat && ['joined', 'bot', 'left'].includes(p.status)).length
+  return (
+    <div className="tq-center dim">
+      <div className="tq-cursed tq-haunt">
+        <img className="tq-cursed-title ico" src="/traque/epave/ico/case-crew.webp" alt="" />
+        <h2>👻 L'équipage fantôme</h2>
+        <p>{mine ? 'Les autres votent ton sort…' : `${bare(who?.name)} avance ou recule de 2 cases ?`}{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</p>
+        {!mine && !voted
+          ? <div className="tq-vote-row">
+            <button className="btn btn-primary" onClick={() => onVote(true)}>⬆️ Avancer</button>
+            <button className="btn btn-secondary" onClick={() => onVote(false)}>⬇️ Reculer</button>
+          </div>
+          : <p className="muted">{voted ? 'Vote enregistré 🤫' : ''} {n}/{voters} vote{voters > 1 ? 's' : ''}</p>}
+      </div>
+    </div>
+  )
+}
+
 // Coffre maudit : 3 coffres fermés, un seul choix
 function Cursed({ v, d, left, onPick }) {
   const mine = d.seat === v.me
@@ -1158,7 +1261,7 @@ function Cursed({ v, d, left, onPick }) {
   return (
     <div className="tq-center dim">
       <div className="tq-cursed">
-        <img className="tq-cursed-title" src="/traque/titre-coffre-maudit.webp" alt="Coffre maudit" />
+        <img className="tq-cursed-title" src={sk('/traque/titre-coffre-maudit.webp')} alt="Coffre maudit" />
         <p>{mine ? 'Choisis un coffre : perles, objet… ou tentacule !' : `${bare(who?.name)} choisit un coffre…`}{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</p>
         <div className="tq-cursed-row">
           {[0, 1, 2].map(i => <button key={i} disabled={!mine} onClick={() => onPick(i)} style={{ '--i': i }}><img src="/traque/coffre-ferme.webp" alt={`Coffre ${i + 1}`} /></button>)}
@@ -1175,7 +1278,7 @@ function Finale({ v, onExit, voice, onHangUp }) {
     <div className="tq-finale">
       {v.winner == null
         ? <><h2>🦈 Le Kraken a gagné…</h2><p>Tout le monde a été dévoré. Le trésor de <b>{v.treasure} lingots</b> reste au fond de l'océan.</p></>
-        : <><img className="tq-victory" src="/traque/titre-victoire.webp" alt="Victoire !" /><h2>🏆 {v.winner === v.me ? 'Tu as tué le Kraken !' : `${w?.name} a tué le Kraken !`}</h2><p>Trésor volé : <b>{v.treasure} lingots</b></p></>}
+        : <><img className="tq-victory" src={sk('/traque/titre-victoire.webp')} alt="Victoire !" /><h2>🏆 {v.map === 'epave' ? (v.winner === v.me ? 'Tu as vaincu le Léviathan !' : `${w?.name} a vaincu le Léviathan !`) : v.winner === v.me ? 'Tu as tué le Kraken !' : `${w?.name} a tué le Kraken !`}</h2><p>Trésor volé : <b>{v.treasure} lingots</b></p></>}
       <ul>
         {[...v.players].filter(p => p.status !== 'declined').sort((a, b) => (b.seat === v.winner) - (a.seat === v.winner) || b.pos - a.pos).map(p => (
           <li key={p.seat} style={{ '--c': SEAT_COLORS[p.seat] }}><b>{p.name}</b><span>{p.bot ? '—' : `+${p.reward} lingots`}</span></li>
