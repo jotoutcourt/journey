@@ -47,6 +47,7 @@ import x_starac from './extra/star-academy.js'
 import x_mylene from './extra/mylene-farmer.js'
 import x_lotr from './extra/seigneur-des-anneaux.js'
 import x_rapfr from './extra/rap-francais.js'
+import x_noel from './extra/noel.js'
 import x_dessins_animes from './extra/dessins-animes.js'
 import x_c_series_cultes from './extra/c-series-cultes.js'
 import x_c_espace from './extra/c-espace.js'
@@ -118,6 +119,7 @@ const EXTRA = {
   'mylene-farmer': x_mylene,
   'seigneur-des-anneaux': x_lotr,
   'rap-francais': x_rapfr,
+  'noel': x_noel,
   'secret-story': x_secret,
   'dessins-animes': x_dessins_animes,
   'c-series-cultes': x_c_series_cultes,
@@ -389,6 +391,8 @@ export const OFFICIAL_TOPICS = [
   T('nintendo', 'Nintendo', '🍄', '#e60012', 'Jeux vidéo', 'Mario, Zelda, Kirby et toute la bande', 0, []),
   T('one-piece', 'One Piece', '🏴‍☠️', '#e8a33a', 'Cinéma & TV', 'En route pour Grand Line avec Luffy et son équipage', 0, []),
   T('star-academy', 'Star Academy', '⭐', '#e94fa3', 'Cinéma & TV', 'La nouvelle génération du château, saisons 10 à 14', 0, []),
+  // Noël : caché jusqu'au lancement du calendrier de l'Avent (on fixera releaseAt à ce moment-là)
+  { ...T('noel', 'Noël', '🎄', '#d42a2a', 'Culture', 'Père Noël, sapins, chants, films et traditions du monde', 0, []), releaseAt: Date.parse('2099-01-01T00:00:00Z') },
   T('rap-francais', 'Rap français', '🎤', '#f5b700', 'Musique', 'De NTM et IAM à Jul, Ninho et Gazo', 0, []),
   T('mylene-farmer', 'Mylène Farmer', '🦋', '#c0392b', 'Musique', 'De Maman a tort à Égrégore, toute la carrière de Mylène', 0, []),
   T('seigneur-des-anneaux', 'Le Seigneur des Anneaux', '💍', '#c9a227', 'Cinéma & TV', 'De la Comté à la Montagne du Destin, un thème pour les gouverner tous', 0, []),

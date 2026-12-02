@@ -34,6 +34,7 @@ const LADDERS = {
   'one-direction': ['Curieux', 'Auditionné', 'Directioner', 'Fan de la première heure', 'Up All Night', 'Midnight Memories', 'Membre honoraire', 'Sixième membre'],
   'sex-and-the-city': ['Célibataire', 'Lectrice du New York Star', 'Fan de Cosmo', 'Amie de Stanford', 'Accro aux Manolo', 'Reine du brunch', 'Icône de Manhattan', 'Carrie Bradshaw'],
   'star-academy': ['Fan du canapé', 'Candidat au casting', 'Élève du château', 'Nommé du jeudi', 'Immunisé', 'Finaliste', 'Star du prime', 'Vainqueur de la Star Ac\''],
+  noel: ['Grinch grognon', 'Lutin stagiaire', 'Décorateur de sapin', 'Chanteur de Douce nuit', 'Renne de tête', 'Rudolph', 'Mère Noël', 'Père Noël en personne'],
   'rap-francais': ['Auditeur de Skyrock', 'Rappeur de salle de bain', 'Roi du freestyle', 'Kickeur de punchlines', 'Disque d\'or', 'Disque de platine', 'Tête d\'affiche', 'Légende du rap game'],
   'mylene-farmer': ['Curieux désenchanté', 'Auditeur de Libertine', 'Fan de Sans contrefaçon', 'Danseur de XXL', 'Habitué de Bercy', 'Membre du Mylenium', 'Rousse d\'honneur', 'Mylène en personne'],
   'seigneur-des-anneaux': ['Hobbit casanier', 'Voyageur de Bree', 'Rôdeur du Nord', 'Membre de la Communauté', 'Cavalier du Rohan', 'Gardien de Minas Tirith', 'Porteur de l\'Anneau', 'Roi du Gondor'],
