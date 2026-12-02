@@ -2300,3 +2300,17 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 .tq-skin-epave .tq-tint { width: calc(5.5% * var(--s, 1)); }
 .tq-skin-epave .tq-track .tq-figure, .tq-skin-epave .tq-track .tq-figure.active { width: calc(9.6% * var(--s, 1)); }
 .tq-skin-epave .tq-flood i { width: calc(7px * var(--s, 1)); height: calc(9px * var(--s, 1)); }
+/* Épave : icône de la case en grand pendant l'événement */
+.tq-ev-anim.ep { width: min(46vw, 190px); height: auto; filter: drop-shadow(0 0 18px #7cf3ffaa) drop-shadow(0 6px 10px #000c); }
+.tq-ev-anim.ep.boom { animation: ep-boom .7s cubic-bezier(.2,1.6,.4,1) both; }
+.tq-ev-anim.ep.up { animation: ep-up .9s ease-out both; }
+.tq-ev-anim.ep.down { animation: ep-down .9s ease-in both; }
+.tq-ev-anim.ep.open { animation: ep-boom .6s ease-out both, ep-glow 1.2s ease-in-out .6s infinite alternate; }
+.tq-ev-anim.ep.shake { animation: ep-shake .5s ease-in-out 2; }
+.tq-ev-anim.ep.ghost { animation: ep-ghost 2s ease-in-out infinite; }
+@keyframes ep-boom { 0% { transform: scale(.3) rotate(-12deg); opacity: 0 } 60% { transform: scale(1.15) rotate(4deg); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes ep-up { from { transform: translateY(40px); opacity: 0 } to { transform: translateY(-6px); opacity: 1 } }
+@keyframes ep-down { from { transform: translateY(-30px); opacity: 0 } to { transform: translateY(18px) scale(.92); opacity: 1 } }
+@keyframes ep-shake { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-8px) rotate(-4deg) } 75% { transform: translateX(8px) rotate(4deg) } }
+@keyframes ep-ghost { 0%, 100% { transform: translateY(0); opacity: .85 } 50% { transform: translateY(-10px); opacity: 1 } }
+@keyframes ep-glow { to { filter: drop-shadow(0 0 30px #ffd75e) drop-shadow(0 6px 10px #000c) } }

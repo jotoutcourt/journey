@@ -887,6 +887,13 @@ function eventAnim(d) {
   if (fx.shark === 'eaten') return ['/traque/requin-attaque.webp', 'still shark']
   if (fx.shark === 'escape' || fx.harpon) return ['/traque/requin-boude.webp', 'still shark']
   if ((d.text || '').startsWith('🌊')) return ['/traque/anim/courant.webp', 'wave']
+  // épave : l'icône de la case s'affiche en grand
+  if (fx.cannon) return ['/traque/epave/ico/case-cannon.webp', 'still ep boom']
+  if (fx.hatch) return ['/traque/epave/ico/case-hatch.webp', `still ep ${fx.move > 0 ? 'up' : 'down'}`]
+  if (fx.hold != null) return ['/traque/epave/ico/case-hold.webp', `still ep ${fx.hold ? 'open' : 'shake'}`]
+  if (fx.crew) return ['/traque/epave/ico/case-crew.webp', 'still ep ghost']
+  if (fx.leak != null) return ['/traque/epave/ico/case-leak.webp', 'still ep shake']
+  if (fx.stolen != null) return ['/traque/epave/ico/case-chest.webp', 'still ep shake']
   return null
 }
 function EventView({ d }) {
@@ -896,7 +903,12 @@ function EventView({ d }) {
   // raté sur sa propre spécialité : le Kraken se moque
   const mock = (d.text || '').startsWith('😬')
   useEffect(() => {
-    try { if (d.fx?.gold > 0) sfx.coins?.(10); if (regen) setTimeout(() => sfx.heal?.(), 300); if (mock) setTimeout(() => sfx.laugh?.(), 250) } catch { /* son facultatif */ }
+    try {
+      if (d.fx?.gold > 0) sfx.coins?.(10); if (regen) setTimeout(() => sfx.heal?.(), 300); if (mock) setTimeout(() => sfx.laugh?.(), 250)
+      if (d.fx?.cannon) { sfx.thunder?.(); setTimeout(() => sfx.punch?.(), 350) }
+      if (d.fx?.hold) sfx.coins?.(10)
+      if (d.fx?.stolen > 0) sfx.laugh?.()
+    } catch { /* son facultatif */ }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="tq-center">
