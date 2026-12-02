@@ -2284,3 +2284,14 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 .tq-stolen { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); z-index: 3; font-weight: 900; color: #ff8a8a; background: rgba(0,0,0,.6); padding: 4px 12px; border-radius: 999px; animation: av-pop .4s; }
 .tq-vote-row { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
 .tq-cursed-title.ico { width: 84px; height: 84px; object-fit: contain; }
+/* Épave : même échelle à l'écran que le récif (cases plus espacées sur l'illustration → plateau affiché plus étroit) */
+.tq-skin-epave .tq-track { width: max(199%, 776px); }
+.tq-skin-epave .tq-slot { width: 6.6%; aspect-ratio: 1.7; }
+.tq-skin-epave .tq-track .tq-figure, .tq-skin-epave .tq-track .tq-figure.active { width: 9.6%; }
+.tq-skin-epave .tq-deco.ep-fish { width: 26%; }
+.tq-skin-epave .tq-deco.ep-siren { width: 22%; }
+.tq-skin-epave .tq-tint { opacity: 1; }
+.tq-skin-epave .tq-slot .tq-cimg { width: 118%; height: 118%; max-width: none; object-fit: contain; transform: translateY(-14%);
+  filter: drop-shadow(0 0 4px #7cf3ffcc) drop-shadow(0 2px 2px #000c); }
+.tq-skin-epave .tq-slot .tq-cimg { width: 78%; height: auto; transform: translateY(-10%); }
+.tq-skin-epave .tq-slot.t-general .tq-cimg { width: 58%; }
