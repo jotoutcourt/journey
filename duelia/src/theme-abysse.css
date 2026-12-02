@@ -2354,3 +2354,5 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 .tq-tint.t-hold, .tq-slot.t-hold { --sc: #5d4a8acc; --sg: #b8a4ff; }
 .tq-tint.t-crew, .tq-slot.t-crew { --sc: #1f8f8fcc; --sg: #6dfff0; }
 .tq-tint.t-leak, .tq-slot.t-leak { --sc: #1f5fb5cc; --sg: #5fb7ff; }
+/* Épave : pions à la même proportion que sur le récif (≈ 1,75 × la case) */
+.tq-skin-epave .tq-track .tq-figure, .tq-skin-epave .tq-track .tq-figure.active { width: calc(11.7% * var(--s, 1)); }

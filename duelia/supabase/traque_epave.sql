@@ -313,11 +313,13 @@ begin
   elsif typ = 'rum' then
     perform tq_event(p_game, '🍺 ' || me.name || ' vide un tonneau de rhum et titube… il rejoue !', jsonb_build_object('rum', true, 'seat', p_seat, 'resume', true));
   elsif typ = 'anchor' then
+    -- l'ancre tombe sur le meneur ; si c'est toi qui mènes, sur ton poursuivant le plus proche
     select seat into other from traque_players where game_id = p_game and seat <> p_seat and status in ('joined', 'bot', 'left') and not ghost order by pos desc, random() limit 1;
     if other is null then perform tq_event(p_game, '⚓ L''ancre tombe dans le vide.', '{}'::jsonb);
     else
+      ev := case when (select pos from traque_players where game_id = p_game and seat = other) > me.pos then 'le meneur' else 'son poursuivant' end;
       update traque_players set skip = skip + 1 where game_id = p_game and seat = other;
-      perform tq_event(p_game, '⚓ ' || me.name || ' jette l''ancre sur ' || tq_name(p_game, other) || ', le meneur : il passe son prochain tour !', jsonb_build_object('anchor', true, 'seat', other, 'by', p_seat));
+      perform tq_event(p_game, '⚓ ' || me.name || ' jette l''ancre sur ' || tq_name(p_game, other) || ', ' || ev || ' : il passe son prochain tour !', jsonb_build_object('anchor', true, 'seat', other, 'by', p_seat));
     end if;
   elsif typ = 'mutiny' then
     -- Mutinerie : chaque pion prend la place du joueur suivant
