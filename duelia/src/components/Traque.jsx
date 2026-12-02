@@ -561,23 +561,24 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
   const followSeat = v.phase === 'duelroll' ? v.data?.loser : v.data?.fx?.duel ? v.data.fx.seat : v.data?.seat ?? v.turn
   // pendant le zoom, la caméra reste fixée au milieu du trajet (mouvement fluide, sans à-coups)
   const followPos = anchor != null ? Math.round(anchor) : shown[followSeat] ?? v.players.find(p => p.seat === followSeat)?.pos ?? 0
+  // épave : zoom progressif selon l'endroit suivi, pour que les cases (peintes en perspective) gardent la même taille à l'écran
+  // (ancré en haut à gauche, sans animation : il change d'un poil à chaque case, la caméra défile comme sur le récif)
+  const depth = epave ? Math.min(1.5, Math.max(0.8, 1 / sc(followPos))) : 1
   // la caméra suit le pion qui bouge, sauf si on vient de faire défiler soi-même
   useEffect(() => {
     const el = ref.current
     if (!el || Date.now() - touchedAt.current < 4000) return
     const track = el.firstChild
     const [x, y] = at(followPos)
-    el.scrollTo({ left: Math.max(0, x * track.offsetWidth - el.clientWidth / 2), top: Math.max(0, y * track.offsetHeight - el.clientHeight * 0.55), behavior: touchedAt.current ? 'smooth' : 'auto' })
+    el.scrollTo({ left: Math.max(0, x * track.offsetWidth * depth - el.clientWidth / 2), top: Math.max(0, y * track.offsetHeight * depth - el.clientHeight * 0.55), behavior: touchedAt.current ? 'smooth' : 'auto' })
     if (!touchedAt.current) touchedAt.current = 1
   }, [followPos, followSeat]) // eslint-disable-line react-hooks/exhaustive-deps
   const mark = () => { touchedAt.current = Date.now() }
   // lancer normal : la caméra zoome sur le pion pendant qu'il avance, puis revient à la normale
   const [zx, zy] = anchor != null ? at(Math.round(anchor)) : at(followPos)
-  // épave : zoom progressif selon l'endroit suivi, pour que les cases (peintes en perspective) gardent la même taille à l'écran
-  const depth = epave ? Math.min(1.5, Math.max(0.8, 1 / sc(followPos))) : 1
   return (
     <div className="tq-path" ref={ref} onTouchStart={mark} onWheel={mark} onPointerDown={mark}>
-      <div className={`tq-track ${zoom ? 'zoom' : ''}`} style={{ aspectRatio: B.ratio, backgroundImage: `url(${B.img})`, transformOrigin: `${zx * 100}% ${zy * 100}%`, ...(epave ? { transform: `scale(${depth})` } : {}) }}>
+      <div className={`tq-track ${zoom ? 'zoom' : ''}`} style={{ aspectRatio: B.ratio, backgroundImage: `url(${B.img})`, ...(epave ? { transform: `scale(${depth})`, transformOrigin: '0 0' } : { transformOrigin: `${zx * 100}% ${zy * 100}%` }) }}>
         {/* décor : tentacules qui sortent de l'eau (récif), poisson-lanterne et sirène (épave), requin qui dort à côté de sa case */}
         {epave ? <>
           <img className="tq-deco ep-fish" src="/traque/epave/deco-poisson.webp" alt="" style={{ left: '-4%', top: '55%' }} />

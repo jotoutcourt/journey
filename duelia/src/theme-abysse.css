@@ -2314,3 +2314,6 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 @keyframes ep-shake { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-8px) rotate(-4deg) } 75% { transform: translateX(8px) rotate(4deg) } }
 @keyframes ep-ghost { 0%, 100% { transform: translateY(0); opacity: .85 } 50% { transform: translateY(-10px); opacity: 1 } }
 @keyframes ep-glow { to { filter: drop-shadow(0 0 30px #ffd75e) drop-shadow(0 6px 10px #000c) } }
+/* Épave : zoom de profondeur appliqué sans animation (la caméra fait le mouvement) */
+.tq-skin-epave .tq-track { transition: none !important; will-change: auto; }
+.tq-skin-epave .tq-track { width: max(272%, 1063px); }
