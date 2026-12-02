@@ -46,6 +46,7 @@ import x_violetta from './extra/violetta.js'
 import x_starac from './extra/star-academy.js'
 import x_mylene from './extra/mylene-farmer.js'
 import x_lotr from './extra/seigneur-des-anneaux.js'
+import x_rapfr from './extra/rap-francais.js'
 import x_dessins_animes from './extra/dessins-animes.js'
 import x_c_series_cultes from './extra/c-series-cultes.js'
 import x_c_espace from './extra/c-espace.js'
@@ -116,6 +117,7 @@ const EXTRA = {
   'star-academy': x_starac,
   'mylene-farmer': x_mylene,
   'seigneur-des-anneaux': x_lotr,
+  'rap-francais': x_rapfr,
   'secret-story': x_secret,
   'dessins-animes': x_dessins_animes,
   'c-series-cultes': x_c_series_cultes,
@@ -141,7 +143,7 @@ const MORE = Object.fromEntries(Object.entries(import.meta.glob('./more/*.js', {
 const CASTING = /qui (joue|incarne|interpr[eè]te)|quel(le)? (acteur|actrice|comédien(ne)?) (joue|incarne|interpr)|incarn[ée]e? par|interpr[ée]t[ée]e? par/i
 const CASTING_MAX = { cinema: 15 }
 // thèmes musicaux : « qui interprète » désigne le chanteur, pas un rôle → pas de limite
-for (const id of ['musique', 'chanson-francaise', 'annees-80-90', 'pop-girlies', 'taylor-swift', 'one-direction', 'c-eras', 'c-pop2000', 'mylene-farmer']) CASTING_MAX[id] = Infinity
+for (const id of ['musique', 'chanson-francaise', 'annees-80-90', 'pop-girlies', 'taylor-swift', 'one-direction', 'c-eras', 'c-pop2000', 'mylene-farmer', 'rap-francais']) CASTING_MAX[id] = Infinity
 const merge = (id, base) => {
   const seen = new Set()
   const all = [...base, ...(EXTRA[id] || []), ...(MORE[id] || [])].filter(([q]) => !seen.has(q) && seen.add(q))
@@ -387,6 +389,7 @@ export const OFFICIAL_TOPICS = [
   T('nintendo', 'Nintendo', '🍄', '#e60012', 'Jeux vidéo', 'Mario, Zelda, Kirby et toute la bande', 0, []),
   T('one-piece', 'One Piece', '🏴‍☠️', '#e8a33a', 'Cinéma & TV', 'En route pour Grand Line avec Luffy et son équipage', 0, []),
   T('star-academy', 'Star Academy', '⭐', '#e94fa3', 'Cinéma & TV', 'La nouvelle génération du château, saisons 10 à 14', 0, []),
+  T('rap-francais', 'Rap français', '🎤', '#f5b700', 'Musique', 'De NTM et IAM à Jul, Ninho et Gazo', 0, []),
   T('mylene-farmer', 'Mylène Farmer', '🦋', '#c0392b', 'Musique', 'De Maman a tort à Égrégore, toute la carrière de Mylène', 0, []),
   T('seigneur-des-anneaux', 'Le Seigneur des Anneaux', '💍', '#c9a227', 'Cinéma & TV', 'De la Comté à la Montagne du Destin, un thème pour les gouverner tous', 0, []),
   T('violetta', 'Violetta', '💜', '#9b4dca', 'Cinéma & TV', 'Du Studio 21 au On Beat, chante avec Vilu', 0, []),
