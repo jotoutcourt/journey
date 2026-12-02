@@ -558,7 +558,9 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
   // taille relative d'une case (plateau peint en perspective) ; les pions suivent plus doucement
   const sc = (i) => B.scale?.[Math.min(last, Math.max(0, i))] ?? 1
   const epave = v.map === 'epave'
-  const followSeat = v.phase === 'duelroll' ? v.data?.loser : v.data?.fx?.duel ? v.data.fx.seat : v.data?.seat ?? v.turn
+  // la caméra suit le pion qui bouge : celui qui lance, le perdant d'un duel, ou la cible d'un événement (canon, vote, courant…)
+  const fx = v.phase === 'event' ? v.data?.fx : null
+  const followSeat = v.phase === 'duelroll' ? v.data?.loser : fx?.duel ? fx.seat : fx?.move && fx.seat != null ? fx.seat : v.data?.seat ?? v.turn
   // pendant le zoom, la caméra reste fixée au milieu du trajet (mouvement fluide, sans à-coups)
   const followPos = anchor != null ? Math.round(anchor) : shown[followSeat] ?? v.players.find(p => p.seat === followSeat)?.pos ?? 0
   // épave : zoom progressif selon l'endroit suivi, pour que les cases (peintes en perspective) gardent la même taille à l'écran
