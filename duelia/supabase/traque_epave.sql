@@ -45,6 +45,7 @@ begin
   for i in 36 .. 38 loop types[i] := 'leak'; end loop;
   for i in 39 .. 41 loop types[i] := 'tentacle'; end loop;
   for i in 42 .. 43 loop types[i] := 'cursed'; end loop;
+  for i in 44 .. 48 loop types[i] := 'cargo'; end loop;
   select array_agg(x order by random()) into types from unnest(types) x;
   cells := jsonb_build_array(jsonb_build_object('t', 'start'));
   for i in 1 .. 64 loop
@@ -87,10 +88,39 @@ begin
     select seat into tg from traque_players where game_id = p_game and seat <> s and not ghost and status in ('joined', 'bot', 'left') order by pos desc, random() limit 1;
   end if;
   if tg is null then perform tq_event(p_game, '💣 Le canon tire dans le vide…', '{}'::jsonb); return; end if;
-  perform tq_shift(p_game, tg, -3);
-  perform tq_event(p_game, '💣 BOUM ! ' || tq_name(p_game, s) || ' tire au canon sur ' || tq_name(p_game, tg) || ' : 3 cases en arrière !',
-    jsonb_build_object('cannon', true, 'move', -3, 'seat', tg, 'by', s));
+  -- 3 canons fermés : 1, 2 ou 3 boulets (un dé par boulet)
+  update traque_games set phase = 'cannon', data = jsonb_build_object('seat', s, 'target', tg,
+      'guns', (select jsonb_agg(x order by random()) from unnest(array[1, 2, 3]) x)),
+    deadline = now() + make_interval(secs => case when (select bot is not null or status = 'left' from traque_players where game_id = p_game and seat = s) then 2 else 15 end),
+    version = version + 1 where id = p_game;
+  perform tq_log(p_game, '💣 ' || tq_name(p_game, s) || ' vise ' || tq_name(p_game, tg) || ' : quel canon va-t-il choisir ?');
 end $$;
+
+create or replace function public.tq_fire(p_game uuid, p_choice int) returns void language plpgsql as $$
+declare g traque_games; s int; tg int; n int; dice jsonb := '[]'::jsonb; tot int := 0; k int; d int;
+begin
+  select * into g from traque_games where id = p_game;
+  if g.phase <> 'cannon' then return; end if;
+  s := (g.data ->> 'seat')::int; tg := (g.data ->> 'target')::int;
+  n := (g.data -> 'guns' ->> greatest(0, least(2, coalesce(p_choice, 0))))::int;
+  for k in 1 .. n loop d := 1 + floor(random() * 6)::int; dice := dice || to_jsonb(d); tot := tot + d; end loop;
+  perform tq_shift(p_game, tg, -tot);
+  perform tq_event(p_game, '💣 ' || tq_name(p_game, s) || ' tire ' || n || ' boulet' || case when n > 1 then 's' else '' end || ' sur ' || tq_name(p_game, tg)
+    || ' : ' || (select string_agg(x, ' + ') from jsonb_array_elements_text(dice) x) || ' = ' || tot || ' case' || case when tot > 1 then 's' else '' end || ' en arrière !',
+    jsonb_build_object('cannon', true, 'volley', dice, 'balls', n, 'move', -tot, 'seat', tg, 'by', s, 'guns', g.data -> 'guns', 'pick', p_choice));
+  -- le temps de voir rouler chaque dé et reculer la cible
+  update traque_games set deadline = now() + make_interval(secs => 3 + 2 * n + tot * 0.2) where id = p_game;
+end $$;
+create or replace function public.traque_fire(p_game uuid, p_choice int) returns json language plpgsql security definer set search_path = public as $$
+declare s int := tq_my_seat(p_game); g traque_games;
+begin
+  select * into g from traque_games where id = p_game for update;
+  if g.phase = 'cannon' and (g.data ->> 'seat')::int = s then perform tq_fire(p_game, p_choice); end if;
+  perform traque_tick(p_game);
+  return traque_view(p_game, current_player());
+end $$;
+revoke all on function public.traque_fire(uuid, int) from public, anon;
+grant execute on function public.traque_fire(uuid, int) to authenticated;
 create or replace function public.traque_aim(p_game uuid, p_target int) returns json language plpgsql security definer set search_path = public as $$
 declare s int := tq_my_seat(p_game); g traque_games;
 begin
@@ -272,6 +302,11 @@ begin
     update traque_games set phase = 'vote', data = jsonb_build_object('seat', p_seat, 'cell', me.pos, 'votes', '{}'::jsonb),
       deadline = now() + interval '15 seconds', version = version + 1 where id = p_game;
     perform tq_log(p_game, '👻 L''équipage fantôme surgit : les autres votent pour faire avancer ou reculer ' || me.name || ' !');
+  elsif typ = 'cargo' then
+    n := 3 + floor(random() * 4)::int;
+    update traque_games set treasure = treasure + n where id = p_game;
+    perform tq_event(p_game, '📦 ' || me.name || ' récupère une cargaison : +' || n || ' lingots dans le trésor !',
+      jsonb_build_object('gold', n, 'treasure', g.treasure + n, 'cargo', true, 'seat', p_seat));
   elsif typ = 'leak' then
     n := coalesce((g.flood ->> me.pos::text)::int, 0);
     perform tq_event(p_game, '💧 ' || me.name || ' s''arrête sur une voie d''eau (niveau ' || n || '/3). Au 3e niveau, tout ce qui est dessus coule de 5 cases !',
@@ -482,7 +517,7 @@ begin
     update traque_games set flood = g.flood where id = p_game;
     if (g.round + 1) % 5 = 0 and g.boarded < g.round + 1 then
       update traque_games set boarded = g.round + 1 where id = p_game;
-      perform tq_log(p_game, '🏴‍☠️ Abordage ! Des pirates attaquent l''épave : chaque mauvaise réponse leur laisse 2 lingots du trésor.');
+      perform tq_log(p_game, '🏴‍☠️ Abordage ! Des pirates attaquent l''épave : chaque mauvaise réponse leur laisse 1 lingot du trésor.');
       perform tq_quiz(p_game, 'boarding', (select array_agg(seat order by seat) from traque_players where game_id = p_game and status in ('joined', 'bot', 'left')),
         array[tq_general(p_game), tq_general(p_game), tq_general(p_game)], jsonb_build_object('t0', (select treasure from traque_games where id = p_game)));
       return;
@@ -558,6 +593,11 @@ begin
     elsif g.phase = 'aim' then
       select * into s from traque_players where game_id = p_game and seat = (d ->> 'seat')::int;
       if (s.bot is not null and now() >= g.deadline - interval '1 second') or due then perform tq_aim(p_game, -1);
+      else exit; end if;
+
+    elsif g.phase = 'cannon' then
+      select * into s from traque_players where game_id = p_game and seat = (d ->> 'seat')::int;
+      if (s.bot is not null and now() >= g.deadline - interval '1 second') or due then perform tq_fire(p_game, floor(random() * 3)::int);
       else exit; end if;
 
     elsif g.phase = 'vote' then
@@ -640,7 +680,7 @@ begin
             c := (g.pool -> (d -> 'items' -> idx ->> 'topic') -> ((d -> 'items' -> idx ->> 'qi')::int) ->> 'c')::int;
             select count(*) filter (where (d -> 'ans' -> seat::text -> idx ->> 0)::int is distinct from c) into n
               from traque_players where game_id = p_game and to_jsonb(seat) <@ (d -> 'seats');
-            update traque_games set treasure = greatest(0, treasure - 2 * n) where id = p_game;
+            update traque_games set treasure = greatest(0, treasure - n) where id = p_game;
           end if;
           c := (g.pool -> (d -> 'items' -> idx ->> 'topic') -> ((d -> 'items' -> idx ->> 'qi')::int) ->> 'c')::int;
           update traque_players set stats = jsonb_set(jsonb_set(coalesce(stats, '{}'::jsonb), '{ok}', to_jsonb(coalesce((stats ->> 'ok')::int, 0)
@@ -773,6 +813,7 @@ begin
       'left_ms', greatest(0, floor(extract(epoch from (g.deadline - now())) * 1000))::int);
   else
     if g.phase = 'pick' then d := d - 'box'; end if;
+    if g.phase = 'cannon' then d := d - 'guns'; end if;
     d := d || jsonb_build_object('left_ms', case when g.deadline is null then null else greatest(0, floor(extract(epoch from (g.deadline - now())) * 1000))::int end);
   end if;
   return json_build_object(

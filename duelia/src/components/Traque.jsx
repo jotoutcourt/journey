@@ -395,6 +395,22 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
   const stepMs = dist ? Math.min(360, 3200 / dist) : 260
   useEffect(() => {
     const goal = Object.fromEntries(v.players.map(p => [p.seat, p.pos]))
+    // volée de canon : la cible recule après chaque dé (même rythme que l'affichage des dés)
+    const vol = v.phase === 'event' ? v.data?.fx?.volley : null
+    if (vol?.length) {
+      const seat = v.data.fx.seat
+      const timers = []
+      let t = 0, pos = goal[seat] + vol.reduce((a, b) => a + b, 0)
+      const start = pos
+      timers.push(setTimeout(() => setShown(cur => ({ ...cur, [seat]: start })), 0))
+      vol.forEach(n => {
+        t += VOLLEY.roll
+        for (let k = 0; k < n; k++) { t += VOLLEY.step; const p = pos - k - 1; timers.push(setTimeout(() => setShown(cur => ({ ...cur, [seat]: Math.max(0, p) })), t)) }
+        pos -= n; t += VOLLEY.gap
+      })
+      timers.push(setTimeout(() => setShown(Object.fromEntries(v.players.map(p => [p.seat, p.pos]))), t + 100))
+      return () => timers.forEach(clearTimeout)
+    }
     let iv = null
     const go = () => { iv = setInterval(() => {
       setShown(cur => {
@@ -470,6 +486,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
         {v.phase === 'haunt' && myTurn ? <><b>👻 À toi de hanter !</b><small>Choisis un joueur : il reculera du résultat du dé{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</small></>
           : v.phase === 'haunt' ? <><b>👻 {bare(turnP?.name)} hante le plateau…</b><small>Qui va reculer ?</small></>
           : v.phase === 'aim' ? <><b>💣 Le canon est chargé !</b><small>Qui va prendre le boulet ?</small></>
+          : v.phase === 'cannon' ? <><b>💣 Trois canons…</b><small>1, 2 ou 3 boulets ?</small></>
           : v.phase === 'vote' ? <><b>👻 L'équipage fantôme vote</b><small>Avancer ou reculer de 2 cases ?</small></>
           : v.phase === 'roll' && myTurn ? <><b>À toi de jouer !</b><small>Lance le dé pour avancer{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</small></>
           : v.phase === 'done' ? <b>Partie terminée</b>
@@ -515,11 +532,12 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
 
       {/* Moments forts au centre de l'écran */}
       {v.phase === 'show' && diceOn && (d.dice || []).length > 0 && <div className="tq-center"><div className="tq-dice">{d.dice.map((n, i) => <DieFace key={i} n={n} />)}</div></div>}
-      {v.phase === 'event' && (d.reveal ? <Reveal ids={d.reveal} topicOf={topicOf} /> : d.fx?.order ? null : d.fx?.duel ? (diceOn ? <DuelDice key={d.text} v={v} d={d} /> : null) : <EventView key={d.text} d={d} />)}
+      {v.phase === 'event' && (d.reveal ? <Reveal ids={d.reveal} topicOf={topicOf} /> : d.fx?.order ? null : d.fx?.duel ? (diceOn ? <DuelDice key={d.text} v={v} d={d} /> : null) : d.fx?.volley ? <CannonVolley key={d.text} v={v} d={d} /> : <EventView key={d.text} d={d} />)}
       {(v.phase === 'order' || (v.phase === 'event' && d.fx?.order)) && <OrderRoll key="order" v={v} d={v.phase === 'order' ? d : { ...d, rolls: d.fx.rolls }} done={v.phase !== 'order'} left={left} onRoll={() => act(() => api.traqueOrderRoll(gameId))} />}
       {v.phase === 'haunt' && d.seat === v.me && <Haunt v={v} onPick={(s) => act(() => api.traqueHaunt(gameId, s))} />}
       {v.phase === 'pick' && <Cursed v={v} d={d} left={left} onPick={(i) => act(() => api.traqueCursed(gameId, i))} />}
       {v.phase === 'aim' && <Aim v={v} d={d} left={left} onPick={(s) => act(() => api.traqueAim(gameId, s))} />}
+      {v.phase === 'cannon' && <CannonPick v={v} d={d} left={left} onPick={(i) => act(() => api.traqueFire(gameId, i))} />}
       {v.phase === 'vote' && <CrewVote v={v} d={d} left={left} onVote={(up) => act(() => api.traqueVote(gameId, up))} />}
       {v.phase === 'duelroll' && <DuelResult key={`${d.winner}-${d.loser}`} v={v} d={d} onRoll={() => act(() => api.traqueRoll(gameId))} />}
 
@@ -606,7 +624,7 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
               {c.t !== 'general' && <i className={`tq-tint t-${c.t}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--s': sc(i), '--oc': own.length ? SEAT_COLORS[own[0]] : undefined }} />}
               <div className={`tq-slot t-${c.t}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--s': sc(i), '--oc': own.length ? SEAT_COLORS[own[0]] : undefined }}
                 title={c.t === 'spec' || c.t === 'general' ? `${CELL_LABEL[c.t]} · ${t?.name}` : CELL_LABEL[c.t]}>
-                {CASE_IMG.has(c.t) ? <img className="tq-cimg" src={sk(`/traque/ico/case-${c.t}.webp`)} alt="" draggable="false" /> : <span className="tq-ico">{CELL_ICON[c.t] ?? '?'}</span>}
+                {CASE_IMG.has(c.t) ? <img className="tq-cimg" src={epave && c.t === 'chest' ? '/traque/coffre-perles.webp' : sk(`/traque/ico/case-${c.t}.webp`)} alt="" draggable="false" /> : <span className="tq-ico">{CELL_ICON[c.t] ?? '?'}</span>}
                 {c.t === 'leak' && <span className="tq-flood" aria-label={`Niveau d'eau ${v.flood?.[i] || 0} sur 3`}>{[0, 1, 2].map(k => <i key={k} className={k < (v.flood?.[i] || 0) ? 'on' : ''} />)}</span>}
                 {c.t === 'spec' && t?.icon && <span className="tq-tile-topic">{t.icon}</span>}
               </div>
@@ -644,6 +662,7 @@ const EPAVE_IMG = new Set(['ico/case-cannon', 'ico/case-chest', 'ico/case-crew',
 const sk = (path) => {
   if (SKINS.cur !== 'epave') return path
   const k = path.replace(/^\/traque\//, '').replace(/\.webp$/, '')
+  if (k === 'ico/case-cargo') return '/traque/epave/ico/case-chest.webp'
   return EPAVE_IMG.has(k) ? `/traque/epave/${k}.webp` : path
 }
 const Pearl = () => <img className="tq-pearl" src="/traque/perle.webp" alt="perles" />
@@ -657,7 +676,7 @@ function DieFace({ n }) {
 function Die() {
   return <img className="tq-die-img" src="/traque/de.webp" alt="" draggable="false" />
 }
-const CASE_IMG = new Set(['general', 'spec', 'truce', 'chest', 'current', 'tentacle', 'shortcut', 'shop', 'crab', 'bubble', 'cursed', 'puffer', 'whirl', 'shark', 'cannon', 'hatch', 'hold', 'crew', 'leak'])
+const CASE_IMG = new Set(['general', 'spec', 'truce', 'chest', 'current', 'tentacle', 'shortcut', 'shop', 'crab', 'bubble', 'cursed', 'puffer', 'whirl', 'shark', 'cannon', 'hatch', 'hold', 'crew', 'leak', 'cargo'])
 const OBJ_IMG = ['double', 'ancre', 'joker', 'vol', 'echange']
 const Obj = ({ k }) => OBJ_IMG.includes(k) ? <img className="tq-obj" src={sk(`/traque/ico/obj-${k}.webp`)} alt="" draggable="false" /> : <span className="tq-obj tq-obj-emo">{ITEMS[k]?.icon || '❔'}</span>
 
@@ -716,7 +735,7 @@ function IntroFrame({ v, d, left, topicOf, onReady }) {
   const reason = d.ctx?.reason
   const info = d.kind === 'duel' ? ['⚔️', 'Duel !', `${d.count} questions · le perdant recule`]
     : d.kind === 'truce' ? ['🤝', 'Trêve !', `${d.count} questions ensemble · on remplit le trésor`]
-    : d.kind === 'boarding' ? ['🏴‍☠️', 'Abordage !', `${d.count} questions pour tout le monde · chaque erreur laisse 2 lingots aux pirates`]
+    : d.kind === 'boarding' ? ['🏴‍☠️', 'Abordage !', `${d.count} questions pour tout le monde · chaque erreur laisse 1 lingot aux pirates`]
     : d.kind === 'final' && d.ctx?.boss === 'leviathan' ? ['🐉', 'Le Léviathan !', 'Crève ses 3 yeux : une bonne réponse en crève un, une erreur en rouvre un']
     : d.kind === 'final' ? ['🐙', 'Combat final !', '4 bonnes réponses sur 5 pour tuer le Kraken']
     : reason === 'own' ? ['⭐', 'Ta spécialité !', 'Réussis : +3 cases et +3 perles']
@@ -773,7 +792,7 @@ function Quiz({ v, d, left, me, topicOf, onAnswer, onJoker }) {
   // Léviathan : 3 yeux ; bonne réponse = un œil crevé, erreur = un œil qui se rouvre
   const eyes = boss ? [...Object.entries(hitMap).filter(([k]) => Number(k) !== d.idx).sort((a, b) => a[0] - b[0]).map(([, x]) => x), ...(d.reveal ? [hitNow] : [])]
     .reduce((e, ok) => (e === 0 ? 0 : ok ? e - 1 : Math.min(3, e + 1)), 3) : 3
-  const lostNow = d.kind === 'boarding' && d.reveal ? (d.seats || []).filter(s => d.ans?.[s]?.[d.idx]?.[0] !== d.c).length * 2 : 0
+  const lostNow = d.kind === 'boarding' && d.reveal ? (d.seats || []).filter(s => d.ans?.[s]?.[d.idx]?.[0] !== d.c).length : 0
   const label = { solo: d.ctx?.reason === 'own' ? '⭐ Ta spécialité' : d.ctx?.reason === 'shortcut' ? '🚪 Raccourci' : d.ctx?.reason === 'shark' ? '🦈 Survie' : '❓ Question', duel: '⚔️ Duel', truce: '🤝 Trêve : remplissez le trésor !', boarding: '🏴‍☠️ Abordage : défendez le trésor !', final: boss ? '🐉 Le Léviathan' : '🐙 Combat final' }[d.kind]
   const who = d.seats?.map(s => s === v.me ? 'Toi' : bare(v.players.find(p => p.seat === s)?.name)).join(' vs ')
   const t = topicOf(d.topic)
@@ -1244,6 +1263,60 @@ function Aim({ v, d, left, onPick }) {
             <img src={pawnImg(p.pawn, p.seat)} alt="" /><b>{p.seat === v.me ? 'Toi' : bare(p.name)}</b><small>case {p.pos}</small>
           </button>)}
         </div>
+      </div>
+    </div>
+  )
+}
+
+// Canon : 3 canons fermés (1, 2 ou 3 boulets), on en choisit un sans savoir lequel
+function CannonPick({ v, d, left, onPick }) {
+  const mine = d.seat === v.me
+  const who = v.players.find(p => p.seat === d.seat)
+  const tg = v.players.find(p => p.seat === d.target)
+  return (
+    <div className="tq-center dim">
+      <div className="tq-cursed tq-cannons">
+        <h2>💣 {mine ? 'Choisis ton canon !' : `${bare(who?.name)} choisit un canon…`}</h2>
+        <p>Cible : <b>{tg?.seat === v.me ? 'toi 😱' : bare(tg?.name)}</b> · l'un tire 1 boulet, l'autre 2, le dernier 3. Un dé par boulet !{left != null ? ` · ${Math.ceil(left / 1000)} s` : ''}</p>
+        <div className="tq-cursed-row">
+          {[0, 1, 2].map(i => <button key={i} disabled={!mine} onClick={() => onPick(i)} style={{ '--i': i }}><img src="/traque/epave/ico/case-cannon.webp" alt={`Canon ${i + 1}`} /><b>?</b></button>)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Volée de canon : un dé par boulet ; après chaque dé, la cible recule du résultat
+const VOLLEY = { roll: 1100, step: 170, gap: 450 }
+function CannonVolley({ v, d }) {
+  const fx = d.fx || {}
+  const vol = fx.volley || []
+  const tg = v.players.find(p => p.seat === fx.seat)
+  const [i, setI] = useState(0) // dé en cours
+  const [face, setFace] = useState(1)
+  const [done, setDone] = useState(false)
+  const [total, setTotal] = useState(0)
+  useEffect(() => {
+    const timers = []
+    let t = 0
+    try { sfx.thunder?.() } catch { /* son facultatif */ }
+    vol.forEach((n, k) => {
+      timers.push(setTimeout(() => { setI(k); setDone(false); try { sfx.dice?.() } catch { /* son facultatif */ } }, t))
+      t += VOLLEY.roll
+      timers.push(setTimeout(() => { setFace(n); setDone(true); setTotal(x => x + n); try { sfx.punch?.() } catch { /* son facultatif */ } }, t))
+      t += n * VOLLEY.step + VOLLEY.gap
+    })
+    const iv = setInterval(() => setFace(f => (f % 6) + 1), 90)
+    return () => { timers.forEach(clearTimeout); clearInterval(iv) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const all = i === vol.length - 1 && done
+  return (
+    <div className="tq-center dr volley">
+      <div className="tq-volley">
+        <img className="tq-ev-anim ep boom" src="/traque/epave/ico/case-cannon.webp" alt="" />
+        <div className="tq-volley-balls">{vol.map((n, k) => <i key={k} className={k < i || (k === i && done) ? 'shot' : k === i ? 'now' : ''} />)}</div>
+        <div className="dr-roll"><div className={`dr-die ${done ? 'done' : 'spin'}`}><DieFace key={`${i}-${done ? vol[i] : face}`} n={done ? vol[i] : face} /></div></div>
+        <p className="tq-event dr-res">{fx.balls} boulet{fx.balls > 1 ? 's' : ''} · {all ? `${tg?.seat === v.me ? 'Tu recules' : `${bare(tg?.name)} recule`} de ${total} case${total > 1 ? 's' : ''} !` : `boulet ${i + 1} : ${done ? `−${vol[i]}` : '…'}`}</p>
       </div>
     </div>
   )
