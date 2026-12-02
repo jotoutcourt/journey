@@ -658,6 +658,7 @@ const SKINS = { cur: 'recif' }
 const applySkin = (map) => { SKINS.cur = map === 'epave' ? 'epave' : 'recif'; return SKINS.cur }
 const EPAVE_IMG = new Set(['ico/case-cannon', 'ico/case-chest', 'ico/case-crew', 'ico/case-current', 'ico/case-general', 'ico/case-hatch', 'ico/case-hold', 'ico/case-leak',
   'ico/case-shop', 'ico/case-shortcut', 'ico/case-spec', 'ico/case-tentacle', 'ico/case-truce', 'ico/obj-ancre', 'ico/obj-double', 'ico/obj-echange', 'ico/obj-joker', 'ico/obj-vol',
+  'ico/case-grapple', 'ico/case-rum', 'ico/case-anchor', 'ico/case-mutiny', 'ico/case-siren', 'ico/case-lantern',
   'titre-victoire', 'titre-coffre-maudit', 'titre-themes', 'titre-duel', 'titre-treve', 'cadre-duel', 'cadre-boutique', 'cadre-question'])
 const sk = (path) => {
   if (SKINS.cur !== 'epave') return path
@@ -676,7 +677,7 @@ function DieFace({ n }) {
 function Die() {
   return <img className="tq-die-img" src="/traque/de.webp" alt="" draggable="false" />
 }
-const CASE_IMG = new Set(['general', 'spec', 'truce', 'chest', 'current', 'tentacle', 'shortcut', 'shop', 'crab', 'bubble', 'cursed', 'puffer', 'whirl', 'shark', 'cannon', 'hatch', 'hold', 'crew', 'leak', 'cargo'])
+const CASE_IMG = new Set(['general', 'spec', 'truce', 'chest', 'current', 'tentacle', 'shortcut', 'shop', 'crab', 'bubble', 'cursed', 'puffer', 'whirl', 'shark', 'cannon', 'hatch', 'hold', 'crew', 'leak', 'cargo', 'grapple', 'rum', 'anchor', 'mutiny', 'siren', 'lantern'])
 const OBJ_IMG = ['double', 'ancre', 'joker', 'vol', 'echange']
 const Obj = ({ k }) => OBJ_IMG.includes(k) ? <img className="tq-obj" src={sk(`/traque/ico/obj-${k}.webp`)} alt="" draggable="false" /> : <span className="tq-obj tq-obj-emo">{ITEMS[k]?.icon || '❔'}</span>
 
@@ -918,6 +919,13 @@ function eventAnim(d) {
   if (fx.crew) return ['/traque/epave/ico/case-crew.webp', 'still ep ghost']
   if (fx.leak != null) return ['/traque/epave/ico/case-leak.webp', 'still ep shake']
   if (fx.stolen != null) return ['/traque/epave/ico/case-chest.webp', 'still ep shake']
+  if (fx.cargo) return ['/traque/epave/ico/case-chest.webp', 'still ep open']
+  if (fx.rum) return ['/traque/epave/ico/case-rum.webp', 'still ep shake']
+  if (fx.anchor) return ['/traque/epave/ico/case-anchor.webp', 'still ep down']
+  if (fx.mutiny) return ['/traque/epave/ico/case-mutiny.webp', 'still ep spin']
+  if (fx.siren != null) return ['/traque/epave/ico/case-siren.webp', 'still ep ghost']
+  if (fx.lantern === false) return ['/traque/epave/ico/case-lantern.webp', 'still ep ghost']
+  if (fx.grapple === false) return ['/traque/epave/ico/case-grapple.webp', 'still ep shake']
   return null
 }
 function EventView({ d }) {

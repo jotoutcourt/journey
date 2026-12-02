@@ -2341,3 +2341,16 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 .tq-volley .dr-roll { position: static; width: auto; transform: none; margin: 0; }
 .tq-volley .dr-die .tq-dieface { width: 54px; height: 54px; }
 .tq-volley .tq-event.dr-res { position: static; transform: none; left: auto; bottom: auto; width: 100%; text-align: center; color: #fff; }
+.tq-ev-anim.ep.spin { animation: ep-spin 1.2s ease-in-out both; }
+@keyframes ep-spin { from { transform: rotate(-180deg) scale(.4); opacity: 0 } to { transform: rotate(0) scale(1); opacity: 1 } }
+.tq-tint.t-grapple, .tq-slot.t-grapple { --sc: #8a96a8cc; --sg: #c9d6ea; }
+.tq-tint.t-rum, .tq-slot.t-rum { --sc: #b5652acc; --sg: #ffb070; }
+.tq-tint.t-anchor, .tq-slot.t-anchor { --sc: #3d6f8fcc; --sg: #8fd3ff; }
+.tq-tint.t-mutiny, .tq-slot.t-mutiny { --sc: #a0309ccc; --sg: #ff7af0; }
+.tq-tint.t-siren, .tq-slot.t-siren { --sc: #1fa3b5cc; --sg: #7cf3ff; }
+.tq-tint.t-lantern, .tq-slot.t-lantern { --sc: #1f6fd6cc; --sg: #8fe8ff; }
+.tq-tint.t-cannon, .tq-slot.t-cannon { --sc: #c0392bcc; --sg: #ff7a6b; }
+.tq-tint.t-hatch, .tq-slot.t-hatch { --sc: #7a5a2acc; --sg: #e0b070; }
+.tq-tint.t-hold, .tq-slot.t-hold { --sc: #5d4a8acc; --sg: #b8a4ff; }
+.tq-tint.t-crew, .tq-slot.t-crew { --sc: #1f8f8fcc; --sg: #6dfff0; }
+.tq-tint.t-leak, .tq-slot.t-leak { --sc: #1f5fb5cc; --sg: #5fb7ff; }

@@ -35,17 +35,14 @@ create or replace function public.tq_board_epave(specs text[], gen text[]) retur
 declare types text[]; cells jsonb; i int; t text; n int := 0;
 begin
   types := array_fill('general'::text, array[62]);
-  for i in 1 .. 12 loop types[i] := 'spec'; end loop;
-  for i in 13 .. 18 loop types[i] := 'truce'; end loop;
-  for i in 19 .. 21 loop types[i] := 'chest'; end loop;
-  for i in 22 .. 25 loop types[i] := 'cannon'; end loop;
-  for i in 26 .. 29 loop types[i] := 'hatch'; end loop;
-  for i in 30 .. 32 loop types[i] := 'hold'; end loop;
-  for i in 33 .. 35 loop types[i] := 'crew'; end loop;
-  for i in 36 .. 38 loop types[i] := 'leak'; end loop;
-  for i in 39 .. 41 loop types[i] := 'tentacle'; end loop;
-  for i in 42 .. 43 loop types[i] := 'cursed'; end loop;
-  for i in 44 .. 48 loop types[i] := 'cargo'; end loop;
+  -- beaucoup d'action : 56 cases spéciales sur 62, dont 7 propres à l'épave (grappin, rhum, ancre, mutinerie, courant, sirène, poisson-lanterne)
+  types := array[]::text[]
+    || array_fill('spec'::text, array[8]) || array_fill('truce'::text, array[4]) || array_fill('chest'::text, array[3]) || array_fill('cargo'::text, array[5])
+    || array_fill('cannon'::text, array[4]) || array_fill('hatch'::text, array[4]) || array_fill('hold'::text, array[3]) || array_fill('crew'::text, array[3])
+    || array_fill('leak'::text, array[3]) || array_fill('tentacle'::text, array[2]) || array_fill('cursed'::text, array[2])
+    || array_fill('grapple'::text, array[2]) || array_fill('rum'::text, array[3]) || array_fill('anchor'::text, array[2]) || array_fill('mutiny'::text, array[2])
+    || array_fill('current'::text, array[2]) || array_fill('siren'::text, array[2]) || array_fill('lantern'::text, array[2]);
+  types := types || array_fill('general'::text, array[62 - cardinality(types)]);
   select array_agg(x order by random()) into types from unnest(types) x;
   cells := jsonb_build_array(jsonb_build_object('t', 'start'));
   for i in 1 .. 64 loop
@@ -302,6 +299,51 @@ begin
     update traque_games set phase = 'vote', data = jsonb_build_object('seat', p_seat, 'cell', me.pos, 'votes', '{}'::jsonb),
       deadline = now() + interval '15 seconds', version = version + 1 where id = p_game;
     perform tq_log(p_game, '👻 L''équipage fantôme surgit : les autres votent pour faire avancer ou reculer ' || me.name || ' !');
+  elsif typ = 'grapple' then
+    -- Grappin : le joueur juste devant (10 cases max) est ramené sur ta case → duel
+    select seat into other from traque_players where game_id = p_game and seat <> p_seat and status in ('joined', 'bot', 'left') and not ghost
+      and pos > me.pos and pos <= me.pos + 10 order by pos, random() limit 1;
+    if other is null then
+      perform tq_event(p_game, '🪝 ' || me.name || ' lance le grappin… personne à portée !', jsonb_build_object('grapple', false));
+    else
+      update traque_players set pos = me.pos, updated_at = now() where game_id = p_game and seat = other;
+      perform tq_log(p_game, '🪝 ' || me.name || ' harponne ' || tq_name(p_game, other) || ' et le ramène sur sa case : duel !');
+      perform tq_quiz(p_game, 'duel', array[p_seat, other], array[tq_general(p_game), tq_general(p_game), tq_general(p_game)], jsonb_build_object('a', p_seat, 'b', other, 'topic', null));
+    end if;
+  elsif typ = 'rum' then
+    perform tq_event(p_game, '🍺 ' || me.name || ' vide un tonneau de rhum et titube… il rejoue !', jsonb_build_object('rum', true, 'seat', p_seat, 'resume', true));
+  elsif typ = 'anchor' then
+    select seat into other from traque_players where game_id = p_game and seat <> p_seat and status in ('joined', 'bot', 'left') and not ghost order by pos desc, random() limit 1;
+    if other is null then perform tq_event(p_game, '⚓ L''ancre tombe dans le vide.', '{}'::jsonb);
+    else
+      update traque_players set skip = skip + 1 where game_id = p_game and seat = other;
+      perform tq_event(p_game, '⚓ ' || me.name || ' jette l''ancre sur ' || tq_name(p_game, other) || ', le meneur : il passe son prochain tour !', jsonb_build_object('anchor', true, 'seat', other, 'by', p_seat));
+    end if;
+  elsif typ = 'mutiny' then
+    -- Mutinerie : chaque pion prend la place du joueur suivant
+    with a as (select seat, pos, row_number() over (order by seat) rn, count(*) over () n from traque_players
+               where game_id = p_game and status in ('joined', 'bot', 'left') and not ghost)
+    update traque_players t set pos = b.pos from a join a b on b.rn = (a.rn % a.n) + 1 where t.game_id = p_game and t.seat = a.seat;
+    perform tq_event(p_game, '🔄 Mutinerie déclenchée par ' || me.name || ' ! Chaque pion prend la place du joueur suivant.', jsonb_build_object('mutiny', true));
+  elsif typ = 'siren' then
+    select string_agg(name, ', '), count(*) into ev, n from traque_players where game_id = p_game and seat <> p_seat and status in ('joined', 'bot', 'left') and not ghost
+      and pos > me.pos and pos <= me.pos + 6;
+    if n = 0 then perform tq_event(p_game, '🧜 La sirène chante pour ' || me.name || '… mais personne ne l''entend.', jsonb_build_object('siren', false));
+    else
+      update traque_players set pos = me.pos, updated_at = now() where game_id = p_game and seat <> p_seat and status in ('joined', 'bot', 'left') and not ghost
+        and pos > me.pos and pos <= me.pos + 6;
+      perform tq_event(p_game, '🧜 Le chant de la sirène ensorcelle ' || ev || ' : ramené' || case when n > 1 then 's' else '' end || ' sur la case de ' || me.name || ' !', jsonb_build_object('siren', true, 'seat', p_seat));
+    end if;
+  elsif typ = 'lantern' then
+    -- Poisson-lanterne : jusqu'à la prochaine case spéciale (8 cases max), dont on déclenche l'effet
+    select min(i) into n from generate_series(me.pos + 1, least(me.pos + 8, tq_cells(p_game) - 2)) i
+      where g.board -> i ->> 't' not in ('general', 'lantern', 'shop', 'start', 'lair');
+    if n is null then perform tq_event(p_game, '🐟 Le poisson-lanterne éclaire le chemin… rien d''intéressant devant.', jsonb_build_object('lantern', false));
+    else
+      update traque_players set pos = n, updated_at = now() where game_id = p_game and seat = p_seat;
+      perform tq_log(p_game, '🐟 Le poisson-lanterne guide ' || me.name || ' jusqu''à la case ' || n || ' !');
+      perform tq_land(p_game, p_seat);
+    end if;
   elsif typ = 'cargo' then
     n := 3 + floor(random() * 4)::int;
     update traque_games set treasure = treasure + n where id = p_game;
