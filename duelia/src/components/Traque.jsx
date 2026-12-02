@@ -573,9 +573,11 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
   const mark = () => { touchedAt.current = Date.now() }
   // lancer normal : la caméra zoome sur le pion pendant qu'il avance, puis revient à la normale
   const [zx, zy] = anchor != null ? at(Math.round(anchor)) : at(followPos)
+  // épave : zoom progressif selon l'endroit suivi, pour que les cases (peintes en perspective) gardent la même taille à l'écran
+  const depth = epave ? Math.min(1.5, Math.max(0.8, 1 / sc(followPos))) : 1
   return (
     <div className="tq-path" ref={ref} onTouchStart={mark} onWheel={mark} onPointerDown={mark}>
-      <div className={`tq-track ${zoom ? 'zoom' : ''}`} style={{ aspectRatio: B.ratio, backgroundImage: `url(${B.img})`, transformOrigin: `${zx * 100}% ${zy * 100}%` }}>
+      <div className={`tq-track ${zoom ? 'zoom' : ''}`} style={{ aspectRatio: B.ratio, backgroundImage: `url(${B.img})`, transformOrigin: `${zx * 100}% ${zy * 100}%`, ...(epave ? { transform: `scale(${depth})` } : {}) }}>
         {/* décor : tentacules qui sortent de l'eau (récif), poisson-lanterne et sirène (épave), requin qui dort à côté de sa case */}
         {epave ? <>
           <img className="tq-deco ep-fish" src="/traque/epave/deco-poisson.webp" alt="" style={{ left: '-4%', top: '55%' }} />
@@ -618,7 +620,7 @@ function PathBoard({ v, shown, topicOf, owners, zoom, anchor }) {
           const off = [(k - (mates.length - 1) / 2) * Math.min(6.4, 30 / mates.length), 0]
           const rs = (v.reacts || []).filter(r => r.seat === p.seat)
           return <Fragment key={p.seat}>{rs.map(r => <span key={r.id} className="tq-react" style={{ left: `${x * 100 + off[0]}%`, top: `${y * 100 + off[1]}%` }}>{r.e}</span>)}<img src={pawnImg(p.pawn, p.seat)} alt="" className={`tq-figure ${p.seat === v.turn ? 'active' : ''} ${p.ghost ? 'ghost' : ''}`}
-            style={{ '--c': SEAT_COLORS[p.seat], '--s': 0.4 + 0.6 * sc(pos), left: `${x * 100 + off[0] * sc(pos)}%`, top: `${y * 100 + off[1]}%` }} /></Fragment>
+            style={{ '--c': SEAT_COLORS[p.seat], '--s': sc(pos), left: `${x * 100 + off[0] * sc(pos)}%`, top: `${y * 100 + off[1]}%` }} /></Fragment>
         })}
       </div>
     </div>
