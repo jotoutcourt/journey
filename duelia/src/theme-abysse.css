@@ -2226,3 +2226,27 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 .av-cell.big .av-door { background: radial-gradient(circle at 50% 35%, #ffe8a3, #d9a630 55%, #a7741a); }
 .av-cell.big .av-door::before { content: '⭐'; position: absolute; top: 3px; left: 5px; font-size: 13px; }
 .screen.advent { padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+
+/* Calendrier illustré : portes découpées dans l'image */
+.screen.advent { background: radial-gradient(120% 80% at 50% 0%, #2a2470 0%, #14123d 55%, #0a0920 100%); padding-left: 10px; padding-right: 10px; }
+.av-board { position: relative; z-index: 1; width: 100%; max-width: 480px; margin: 0 auto; aspect-ratio: 1024 / 1536; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 3px #f3d27a; }
+.av-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.av-board .av-cell { position: absolute; aspect-ratio: auto; width: auto; padding: 0; border-radius: 10px; background: transparent; perspective: 500px; }
+.av-board .av-cell.big { aspect-ratio: auto; }
+.av-board .av-inside { border-radius: 8px; background: radial-gradient(circle at 50% 40%, #fff6d0, #f0c75a 60%, #b98522); box-shadow: inset 0 0 10px rgba(90,40,0,.6); }
+.av-board .av-door { border-radius: 8px; border: 2px dashed rgba(255,255,255,.9); background-color: #3b2a6a; background-image: url(/avent/fond.webp); background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.2); }
+.av-board .av-cell:nth-child(n) .av-door { background-color: #3b2a6a; }
+.av-board .av-door b { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 999px; font-size: 17px; font-weight: 900;
+  color: #8d0f22; background: radial-gradient(circle at 35% 30%, #fff, #ffe9a8 70%); border: 2px solid #c8172f; text-shadow: none; box-shadow: 0 2px 5px rgba(0,0,0,.45); }
+.av-board .av-cell.big .av-door b { min-width: 40px; height: 40px; font-size: 22px; }
+.av-board .av-cell.big .av-door::before { content: none; }
+.av-board .av-cell.locked .av-door { filter: none; }
+.av-board .av-cell.locked .av-door::after { content: ''; position: absolute; inset: 0; border-radius: 6px; background: rgba(10,8,40,.18); }
+.av-board .av-door small { z-index: 1; bottom: 2px; right: 4px; font-size: 10px; }
+.av-board .av-cell.ready .av-door { border-color: #ffd75e; border-style: solid; }
+.av-board .av-cell.today .av-door::after { top: 3px; font-size: 8px; }
+.av-board .av-reward { font-size: 9px; }
+.av-board .av-ico { font-size: 18px; }
+.av-board .av-cell .av-door { background-image: url(/avent/fond.webp) !important; background-color: #3b2a6a !important; background-repeat: no-repeat !important; }

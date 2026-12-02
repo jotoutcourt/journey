@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import * as api from '../lib/account.js'
 import { sfx } from '../lib/sound.js'
 import { ADVENT_PAWNS } from '../lib/traque.js'
-import { ADVENT_REWARDS, ADVENT_LAYOUT as LAYOUT } from '../lib/advent.js'
+import { ADVENT_REWARDS, ADVENT_DOORS } from '../lib/advent.js'
 
 function RewardView({ r, big = false }) {
   const pawn = r.pawn && ADVENT_PAWNS.find(p => p.id === r.pawn)
@@ -46,15 +46,18 @@ export default function Advent({ onBack, onWallet, onUnlocks, decorOn, onDecor, 
       </header>
       <p className="av-sub">{today > 0 ? <>Une case par jour jusqu'au 24 décembre. Tu as raté un jour ? Les cases passées restent ouvrables.</> : today === 0 ? 'Le calendrier ouvre très bientôt, reviens ce soir !' : 'Le calendrier est terminé. À l\'année prochaine !'}</p>
 
-      <div className="av-grid">
-        {LAYOUT.map(day => {
+      <div className="av-board">
+        <img className="av-art" src="/avent/fond.webp" alt="" draggable="false" />
+        {ADVENT_DOORS.map(([day, x, y, w, h]) => {
           const done = claimed.has(day); const ready = !done && day <= today
           const r = ADVENT_REWARDS[day]
+          const piece = { backgroundSize: `${10000 / w}% ${10000 / h}%`, backgroundPosition: `${(x / (100 - w)) * 100}% ${(y / (100 - h)) * 100}%` }
           return (
-            <button key={day} className={`av-cell ${done ? 'done' : ready ? 'ready' : 'locked'} ${day === 24 ? 'big' : ''} ${busy === day ? 'opening' : ''} ${day === today && ready ? 'today' : ''}`}
+            <button key={day} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}
+              className={`av-cell ${done ? 'done' : ready ? 'ready' : 'locked'} ${day === 24 ? 'big' : ''} ${busy === day ? 'opening' : ''} ${day === today && ready ? 'today' : ''}`}
               onClick={() => open(day)} disabled={!ready || !!busy} aria-label={done ? `Case ${day}, déjà ouverte` : ready ? `Ouvrir la case ${day}` : `Case ${day}, pas encore ouvrable`}>
               <span className="av-inside" aria-hidden={!done}>{done && <RewardView r={r} />}</span>
-              <span className="av-door"><b>{day}</b>{!ready && !done && <small>🔒</small>}</span>
+              <span className="av-door" style={piece}><b>{day}</b>{!ready && !done && <small>🔒</small>}</span>
             </button>
           )
         })}
