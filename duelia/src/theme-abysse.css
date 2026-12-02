@@ -2225,3 +2225,4 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 .av-cell.big { grid-column: auto; aspect-ratio: 1; }
 .av-cell.big .av-door { background: radial-gradient(circle at 50% 35%, #ffe8a3, #d9a630 55%, #a7741a); }
 .av-cell.big .av-door::before { content: '⭐'; position: absolute; top: 3px; left: 5px; font-size: 13px; }
+.screen.advent { padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }

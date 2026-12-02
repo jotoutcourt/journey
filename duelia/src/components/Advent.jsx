@@ -44,7 +44,7 @@ export default function Advent({ onBack, onWallet, onUnlocks, decorOn, onDecor, 
         <button className="back" onClick={onBack} aria-label="Retour">‹</button>
         <h2>Calendrier de l'Avent</h2>
       </header>
-      <p className="av-sub">{today > 0 ? <>Une case par jour jusqu'au 24 décembre. Tu as raté un jour ? Les cases passées restent ouvrables.</> : today === 0 ? 'Le calendrier ouvre le 1er décembre.' : 'Le calendrier est terminé. À l\'année prochaine !'}</p>
+      <p className="av-sub">{today > 0 ? <>Une case par jour jusqu'au 24 décembre. Tu as raté un jour ? Les cases passées restent ouvrables.</> : today === 0 ? 'Le calendrier ouvre très bientôt, reviens ce soir !' : 'Le calendrier est terminé. À l\'année prochaine !'}</p>
 
       <div className="av-grid">
         {LAYOUT.map(day => {
