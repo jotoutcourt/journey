@@ -47,11 +47,11 @@ create or replace function public.advent_reward(p_day int) returns jsonb languag
   end::jsonb
 $$;
 
--- Dernier jour ouvrable : 0 avant le lancement (2 décembre 2026 à 20 h, sauf pour les admins), le jour du mois en décembre,
+-- Dernier jour ouvrable : 0 avant le lancement (2 décembre 2026 à 21 h, sauf pour les admins), le jour du mois en décembre,
 -- 24 ensuite (jusqu'au 6 janvier)
 create or replace function public.advent_today() returns int language sql stable security definer set search_path = public as $$
   select case
-    when (now() at time zone 'Europe/Paris') < '2026-12-02 20:00' and not coalesce(is_app_admin(), false) then 0
+    when (now() at time zone 'Europe/Paris') < '2026-12-02 21:00' and not coalesce(is_app_admin(), false) then 0
     when (now() at time zone 'Europe/Paris') < '2026-12-01' then 0
     when (now() at time zone 'Europe/Paris') < '2026-12-25' then extract(day from now() at time zone 'Europe/Paris')::int
     when (now() at time zone 'Europe/Paris') < '2027-01-07' then 24
