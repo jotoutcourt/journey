@@ -53,6 +53,7 @@ import x_got from './extra/game-of-thrones.js'
 import x_jeux from './extra/jeux-jouets.js'
 import x_logique from './extra/logique.js'
 import x_grey from './extra/cinquante-nuances.js'
+import x_cm from './extra/comedie-musicale.js'
 import x_dessins_animes from './extra/dessins-animes.js'
 import x_c_series_cultes from './extra/c-series-cultes.js'
 import x_c_espace from './extra/c-espace.js'
@@ -130,6 +131,7 @@ const EXTRA = {
   'jeux-jouets': x_jeux,
   logique: x_logique,
   'cinquante-nuances': x_grey,
+  'comedie-musicale': x_cm,
   'secret-story': x_secret,
   'dessins-animes': x_dessins_animes,
   'c-series-cultes': x_c_series_cultes,
@@ -155,7 +157,7 @@ const MORE = Object.fromEntries(Object.entries(import.meta.glob('./more/*.js', {
 const CASTING = /qui (joue|incarne|interpr[eè]te)|quel(le)? (acteur|actrice|comédien(ne)?) (joue|incarne|interpr)|incarn[ée]e? par|interpr[ée]t[ée]e? par/i
 const CASTING_MAX = { cinema: 15 }
 // thèmes musicaux : « qui interprète » désigne le chanteur, pas un rôle → pas de limite
-for (const id of ['musique', 'chanson-francaise', 'annees-80-90', 'pop-girlies', 'taylor-swift', 'one-direction', 'c-eras', 'c-pop2000', 'mylene-farmer', 'rap-francais']) CASTING_MAX[id] = Infinity
+for (const id of ['musique', 'chanson-francaise', 'annees-80-90', 'pop-girlies', 'taylor-swift', 'one-direction', 'c-eras', 'c-pop2000', 'mylene-farmer', 'rap-francais', 'comedie-musicale']) CASTING_MAX[id] = Infinity
 const merge = (id, base) => {
   const seen = new Set()
   const all = [...base, ...(EXTRA[id] || []), ...(MORE[id] || [])].filter(([q]) => !seen.has(q) && seen.add(q))
@@ -409,6 +411,7 @@ export const OFFICIAL_TOPICS = [
   T('koh-lanta', 'Koh-Lanta', '🏝️', '#e8a33a', 'Cinéma & TV', 'Totems, poteaux et sentences irrévocables', 0, []),
   T('game-of-thrones', 'Game of Thrones', '🐉', '#7a1f1f', 'Cinéma & TV', 'L\'hiver vient : maisons, dragons et Trône de Fer', 0, []),
   T('jeux-jouets', 'Jeux & jouets', '🎲', '#2f9e8f', 'Culture', 'Monopoly, LEGO, échecs, tarot et jeux de cour', 0, []),
+  T('comedie-musicale', 'Comédie musicale', '🎭', '#c2185b', 'Musique', 'De Starmania à Hamilton, de Notre-Dame de Paris à Wicked', 0, []),
   T('cinquante-nuances', 'Cinquante nuances de Grey', '🩶', '#6e6e7a', 'Cinéma & TV', 'Ana, Christian, Charlie Tango et la cravate grise', 0, []),
   T('logique', 'Logique', '🧩', '#5b6ee1', 'Sciences', 'Suites, pièges, énigmes et calcul mental', 0, []),
   T('violetta', 'Violetta', '💜', '#9b4dca', 'Cinéma & TV', 'Du Studio 21 au On Beat, chante avec Vilu', 0, []),
