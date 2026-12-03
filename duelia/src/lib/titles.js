@@ -38,6 +38,8 @@ const LADDERS = {
   'rap-francais': ['Auditeur de Skyrock', 'Rappeur de salle de bain', 'Roi du freestyle', 'Kickeur de punchlines', 'Disque d\'or', 'Disque de platine', 'Tête d\'affiche', 'Légende du rap game'],
   'mylene-farmer': ['Curieux désenchanté', 'Auditeur de Libertine', 'Fan de Sans contrefaçon', 'Danseur de XXL', 'Habitué de Bercy', 'Membre du Mylenium', 'Rousse d\'honneur', 'Mylène en personne'],
   'seigneur-des-anneaux': ['Hobbit casanier', 'Voyageur de Bree', 'Rôdeur du Nord', 'Membre de la Communauté', 'Cavalier du Rohan', 'Gardien de Minas Tirith', 'Porteur de l\'Anneau', 'Roi du Gondor'],
+  'koh-lanta': ['Touriste égaré', 'Aventurier du premier jour', 'Gardien du feu', 'Pêcheur de bénitiers', 'Ambassadeur', 'Porteur du collier', 'Roi des poteaux', 'Vainqueur de Koh-Lanta'],
+  'game-of-thrones': ['Sauvageon', 'Corneille de la Garde', 'Écuyer', 'Chevalier', 'Seigneur de Winterfell', 'Main du Roi', 'Mère des dragons', 'Roi des Sept Couronnes'],
   violetta: ['Fan timide', 'Candidate à l\'audition', 'Élève du Studio 21', 'Membre de la bande', 'Star de YouMix', 'Diva du On Beat', 'Supernova', 'Violetta en personne'],
   dinosaures: ['Œuf de dino', 'Bébé raptor', 'Chercheur de fossiles', 'Fan de Jurassic Park', 'Paléontologue en herbe', 'Paléontologue', 'Gardien du Mésozoïque', 'T. rex suprême'],
   logos: ['Consommateur', 'Lèche-vitrine', 'Fan de pubs', 'Chasseur de logos', 'Expert en slogans', 'Publicitaire', 'Directeur artistique', 'Roi du branding'],

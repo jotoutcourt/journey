@@ -48,6 +48,8 @@ import x_mylene from './extra/mylene-farmer.js'
 import x_lotr from './extra/seigneur-des-anneaux.js'
 import x_rapfr from './extra/rap-francais.js'
 import x_noel from './extra/noel.js'
+import x_kohlanta from './extra/koh-lanta.js'
+import x_got from './extra/game-of-thrones.js'
 import x_dessins_animes from './extra/dessins-animes.js'
 import x_c_series_cultes from './extra/c-series-cultes.js'
 import x_c_espace from './extra/c-espace.js'
@@ -120,6 +122,8 @@ const EXTRA = {
   'seigneur-des-anneaux': x_lotr,
   'rap-francais': x_rapfr,
   'noel': x_noel,
+  'koh-lanta': x_kohlanta,
+  'game-of-thrones': x_got,
   'secret-story': x_secret,
   'dessins-animes': x_dessins_animes,
   'c-series-cultes': x_c_series_cultes,
@@ -396,6 +400,8 @@ export const OFFICIAL_TOPICS = [
   T('rap-francais', 'Rap français', '🎤', '#f5b700', 'Musique', 'De NTM et IAM à Jul, Ninho et Gazo', 0, []),
   T('mylene-farmer', 'Mylène Farmer', '🦋', '#c0392b', 'Musique', 'De Maman a tort à Égrégore, toute la carrière de Mylène', 0, []),
   T('seigneur-des-anneaux', 'Le Seigneur des Anneaux', '💍', '#c9a227', 'Cinéma & TV', 'De la Comté à la Montagne du Destin, un thème pour les gouverner tous', 0, []),
+  T('koh-lanta', 'Koh-Lanta', '🏝️', '#e8a33a', 'Cinéma & TV', 'Totems, poteaux et sentences irrévocables', 0, []),
+  T('game-of-thrones', 'Game of Thrones', '🐉', '#7a1f1f', 'Cinéma & TV', 'L\'hiver vient : maisons, dragons et Trône de Fer', 0, []),
   T('violetta', 'Violetta', '💜', '#9b4dca', 'Cinéma & TV', 'Du Studio 21 au On Beat, chante avec Vilu', 0, []),
   T('dinosaures', 'Dinosaures', '🦖', '#5fae3a', 'Nature', 'Du Trias à Jurassic Park', 0, []),
   T('logos', 'Marques', '🏷️', '#ffb020', 'Culture', 'Logos, slogans et secrets de marques', 0, []),
