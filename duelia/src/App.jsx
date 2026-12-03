@@ -745,6 +745,20 @@ export default function App() {
   }, [])
   // Calendrier de l'Avent : état (cases ouvertes, jour J) pour le badge de l'accueil
   const [advent, setAdvent] = useState(null)
+  // Décor de Noël : réglage du joueur s'il l'a choisi, sinon activé automatiquement le 3 décembre à 17 h (case 3 ouverte)
+  const DECOR_AT = Date.parse('2026-12-03T17:00:00+01:00')
+  const [decorClock, setDecorClock] = useState(() => Date.now())
+  useEffect(() => {
+    if (decorClock >= DECOR_AT) return
+    const id = setTimeout(() => setDecorClock(Date.now()), Math.min(DECOR_AT - decorClock + 500, 2 ** 31 - 1))
+    return () => clearTimeout(id)
+  }, [decorClock]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [decorOwned] = useState(() => { try { return localStorage.getItem('kraken-decor-owned') === '1' } catch { return false } })
+  const hasDecor = !!advent?.claimed?.includes(3) || decorOwned
+  // rien avant 17 h (c'est ce qu'annonçait la notification), ensuite le choix du joueur, ou activé par défaut s'il a ouvert la case 3
+  const decorNoel = decorClock >= DECOR_AT && (st.settings.decorNoel ?? hasDecor)
+  // l'écran de chargement (avant le jeu) lit ce drapeau pour afficher sa version de Noël
+  useEffect(() => { try { localStorage.setItem('kraken-decor-noel', decorNoel ? '1' : '0'); if (hasDecor) localStorage.setItem('kraken-decor-owned', '1') } catch { /* stockage indisponible */ } }, [decorNoel, hasDecor])
   // Appli installée : on propose d'activer les notifications dès l'accueil (au plus 3 fois, espacées)
   const [notifAsk, setNotifAsk] = useState(false)
   const askReady = route.name === 'home' && !!st.profile && unlocks && !unlocks.needs_pick
@@ -1083,7 +1097,7 @@ export default function App() {
       title={route.friend ? `Livre de ${route.friend.name}` : 'Mon livre de stickers'} onBack={() => go(route.friend ? { name: 'friend', friend: route.friend } : { name: 'profile' })} />; break
     case 'avent': view = <Advent state={advent} setState={setAdvent} onBack={() => go({ name: 'home' })}
       onWallet={(w) => { if (w) { setWallet(w); setWalletAt(Date.now()) } }} onUnlocks={(u) => { if (u) setUnlocks(u) }}
-      decorOn={!!st.settings.decorNoel} onDecor={(on) => update(s => ({ ...s, settings: { ...s.settings, decorNoel: on } }))}
+      decorOn={!!decorNoel} decorSoon={decorClock < DECOR_AT} onDecor={(on) => update(s => ({ ...s, settings: { ...s.settings, decorNoel: on } }))}
       onOpenTopic={(id) => go({ name: 'topic', id })} />; break
     case 'shop': view = <Shop topics={topics} wallet={wallet} online={online && account.status === 'online'} isLocked={(t) => lockPrice(t) > 0}
       onUnlock={unlock} onOpen={(t) => go({ name: 'topic', id: t.id })} onBack={() => go({ name: 'home' })} />; break
@@ -1185,8 +1199,8 @@ export default function App() {
     oxygen={<OxygenInline wallet={wallet} at={walletAt} onRefill={refill} onDue={refreshWallet} />} />
 
   return (
-    <div className={`app ${fullscreen ? 'full' : ''} ${st.settings.decorNoel ? 'decor-noel' : ''}`}>
-      {st.settings.decorNoel && !['duel', 'match', 'traque', 'butingame'].includes(route.name) && <SnowDecor />}
+    <div className={`app ${fullscreen ? 'full' : ''} ${decorNoel ? 'decor-noel' : ''}`}>
+      {decorNoel && !['duel', 'match', 'traque', 'butingame'].includes(route.name) && <SnowDecor />}
       <main ref={viewRef} className="view"><div key={route.name + (route.id || '')}>{view}</div></main>
       {toast && <div className="toast" role="status">{toast}</div>}
       {notes.length > 0 && !['duel', 'match'].includes(route.name) && (

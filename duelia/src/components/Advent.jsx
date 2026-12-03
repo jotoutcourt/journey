@@ -16,7 +16,7 @@ function RewardView({ r, big = false }) {
   )
 }
 
-export default function Advent({ onBack, onWallet, onUnlocks, decorOn, onDecor, onOpenTopic, state, setState }) {
+export default function Advent({ onBack, onWallet, onUnlocks, decorOn, decorSoon, onDecor, onOpenTopic, state, setState }) {
   const [busy, setBusy] = useState(0)
   const [shown, setShown] = useState(null) // { day, reward }
   const [err, setErr] = useState('')
@@ -66,8 +66,8 @@ export default function Advent({ onBack, onWallet, onUnlocks, decorOn, onDecor, 
 
       {claimed.has(3) && (
         <label className="toggle av-decor">
-          <input type="checkbox" checked={!!decorOn} onChange={e => onDecor(e.target.checked)} />
-          <span>❄️ Appliquer le décor de Noël à l'appli</span>
+          <input type="checkbox" checked={!!decorOn} disabled={decorSoon} onChange={e => onDecor(e.target.checked)} />
+          <span>❄️ {decorSoon ? 'Le décor de Noël s\'installe ce soir à 17 h !' : 'Appliquer le décor de Noël à l\'appli'}</span>
         </label>
       )}
 

@@ -2356,3 +2356,21 @@ html.abysse .vs-side::after { content: none; } /* petits traits néon retirés *
 .tq-tint.t-leak, .tq-slot.t-leak { --sc: #1f5fb5cc; --sg: #5fb7ff; }
 /* Épave : pions à la même proportion que sur le récif (≈ 1,75 × la case) */
 .tq-skin-epave .tq-track .tq-figure, .tq-skin-epave .tq-track .tq-figure.active { width: calc(11.7% * var(--s, 1)); }
+
+/* ===== Décor de Noël (case 3 du calendrier) ===== */
+.decor-noel .home-v2 .home-bg { background: linear-gradient(180deg, transparent 0%, transparent 66%, #0b0420cc 76%, #0b0420 84%), #0b0420 url(/noel/fond.webp) center -10vh / auto 100vh no-repeat; }
+.decor-noel .brand-logo { content: url(/noel/logo.webp); width: 64px; height: 64px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 3px #ffd75e, 0 0 0 5px #c8172f, 0 6px 16px #000a; }
+/* touches de Noël : or et rouge */
+.decor-noel .wallet-pill { box-shadow: 0 0 0 2px #ffd75e, 0 0 14px #ffd75e66; }
+.decor-noel .tabbar { border-top: 2px solid #c8172f; box-shadow: 0 -2px 0 #ffd75e55; }
+.decor-noel .tabbar button.on { color: #ffd75e; }
+.decor-noel .tabbar button.on svg { filter: drop-shadow(0 0 8px #ffd75eaa); }
+html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e0283f, #a5122a); box-shadow: 0 5px 0 #6b0a1a, 0 12px 26px #c8172f55; }
+/* guirlande lumineuse en haut de l'écran */
+.decor-noel::before { content: ''; position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 14px; z-index: 39; pointer-events: none;
+  background: radial-gradient(circle at 10px 9px, #ff3b4f 0 4px, transparent 5px) 0 0 / 40px 14px repeat-x,
+              radial-gradient(circle at 30px 9px, #ffd75e 0 4px, transparent 5px) 0 0 / 40px 14px repeat-x,
+              linear-gradient(#2a5a2a, #2a5a2a) 0 3px / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 4px #ffd75eaa); animation: noel-blink 1.6s steps(2) infinite; }
+@keyframes noel-blink { 50% { filter: drop-shadow(0 0 7px #ff3b4fcc) hue-rotate(40deg); } }
+@media (prefers-reduced-motion: reduce) { .decor-noel::before { animation: none; } }
