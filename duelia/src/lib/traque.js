@@ -79,7 +79,8 @@ export const PAWNS = [
   { id: 'demogorgon', name: 'Démogorgon' }, { id: 'sacha', name: 'Sacha' }, { id: 'tigrou', name: 'Tigrou' }, { id: 'ariel', name: 'Ariel' },
   { id: 'barbie', name: 'Barbie' }, { id: 'ironman', name: 'Iron Man' }, { id: 'mickey', name: 'Mickey (Fantasia)' }, { id: 'peterpan', name: 'Peter Pan' },
   { id: 'luffy', name: 'Luffy' }, { id: 'dinde', name: 'Monica (la dinde)' }, { id: 'dory', name: 'Dory' }, { id: 'happymeal', name: 'Happy Meal' },
-  { id: 'marge', name: 'Marge' },
+  { id: 'marge', name: 'Marge' }, { id: 'schtroumpf', name: 'Schtroumpf' }, { id: 'kirby', name: 'Kirby' }, { id: 'aladdin', name: 'Aladdin' },
+  { id: 'shrek', name: 'Shrek' }, { id: 'pleakley', name: 'Pleakley' }, { id: 'kuzco', name: 'Kuzco' }, { id: 'troy', name: 'Troy Bolton' },
 ].map(p => ({ ...p, img: `/traque/pions/${p.id}.webp` }))
 // les 4 premières figurines sont offertes ; les autres se débloquent au hasard (figurine mystère, 20 lingots)
 // Pions exclusifs du calendrier de l'Avent (images à ajouter dans public/traque/pions/ et pions-hd/)
