@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import * as api from '../lib/account.js'
-import { PAWNS, FREE_PAWNS } from '../lib/traque.js'
+import { PAWNS, ADVENT_PAWNS, FREE_PAWNS } from '../lib/traque.js'
 
 export default function PawnCollection({ playerId = null, title = 'Ma collection de pions' }) {
   const [bought, setBought] = useState(null)
@@ -15,12 +15,14 @@ export default function PawnCollection({ playerId = null, title = 'Ma collection
   }, [playerId])
   if (!bought) return null
   const has = (id) => FREE_PAWNS.includes(id) || bought.includes(id)
-  const n = PAWNS.filter(p => has(p.id)).length
+  // les pions exclusifs de l'Avent ne s'affichent que si on les a
+  const list = [...PAWNS, ...ADVENT_PAWNS.filter(p => has(p.id))]
+  const n = list.filter(p => has(p.id)).length
   return (
     <>
-      <h3 className="sec-title">{title} <small className="pc-count">{n}/{PAWNS.length}</small></h3>
+      <h3 className="sec-title">{title} <small className="pc-count">{n}/{list.length}</small></h3>
       <section className="pf-card pc-grid">
-        {PAWNS.map(p => (
+        {list.map(p => (
           <figure key={p.id} className={has(p.id) ? '' : 'locked'} title={has(p.id) ? p.name : 'Figurine mystère'} onClick={() => setSel({ ...p, owned: has(p.id) })}>
             <img src={p.img} alt={has(p.id) ? p.name : 'Figurine mystère'} loading="lazy" />
             <figcaption>{has(p.id) ? p.name : '???'}</figcaption>
@@ -28,7 +30,7 @@ export default function PawnCollection({ playerId = null, title = 'Ma collection
         ))}
       </section>
       {sel && createPortal(<PawnViewer pawn={sel} onClose={() => setSel(null)} />, document.body)}
-      {!playerId && n < PAWNS.length && <p className="pf-note">Les autres figurines se débloquent avec la figurine mystère, dans le salon de la Chasse au Kraken.</p>}
+      {!playerId && n < list.length && <p className="pf-note">Les autres figurines se débloquent avec la figurine mystère, dans le salon de la Chasse au Kraken.</p>}
     </>
   )
 }

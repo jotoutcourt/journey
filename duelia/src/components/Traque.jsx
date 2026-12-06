@@ -10,7 +10,7 @@ import * as api from '../lib/account.js'
 import { sfx } from '../lib/sound.js'
 import { useGroupVoice } from '../lib/groupVoice.js'
 import { BOARDS } from '../lib/traqueBoard.js'
-import { SEAT_COLORS, pickGeneral, FREE_PAWNS, PAWN_PRICE, ITEMS, ITEM_COST, CELL_ICON, CELL_LABEL, buildPool, topicMeta, randomTopics, PAWNS, pawnImg } from '../lib/traque.js'
+import { SEAT_COLORS, pickGeneral, FREE_PAWNS, ALL_PAWNS, PAWN_PRICE, ITEMS, ITEM_COST, CELL_ICON, CELL_LABEL, buildPool, topicMeta, randomTopics, PAWNS, pawnImg } from '../lib/traque.js'
 
 const errText = (e) => (e?.message || '').replace(/^.*?: /, '') || 'Pas de connexion.'
 
@@ -223,7 +223,7 @@ function TraqueLobby({ v, gameId, officials, topics, friends, act, onExit, onWal
       <div className="tq-two">
         <button className="tq-sq" onClick={() => setPawnSheet(true)}>
           <span className="tq-sq-art"><ResinPawn id={myPawn} /></span>
-          <b>Mon pion</b><small>{PAWNS.find(x => x.id === myPawn)?.name}</small>
+          <b>Mon pion</b><small>{ALL_PAWNS.find(x => x.id === myPawn)?.name}</small>
         </button>
         <button className={`tq-sq ${me?.topics?.length === 3 ? '' : 'todo'}`} onClick={() => setPicking(true)}>
           <span className="tq-sq-art topics">{me?.topics?.length === 3 ? me.topics.map(t => <TopicIcon key={t.id} topic={t} size={42} />) : <em>3</em>}</span>
@@ -252,11 +252,11 @@ function TraqueLobby({ v, gameId, officials, topics, friends, act, onExit, onWal
           <div className="sheet tq-pawn-sheet" onClick={e => e.stopPropagation()}>
             <header className="tps-head">
               <h2>Mon pion</h2>
-              <small>{PAWNS.filter(pw => hasPawn(pw.id)).length}/{PAWNS.length} figurines</small>
+              <small>{ALL_PAWNS.filter(pw => hasPawn(pw.id)).length}/{PAWNS.length + ALL_PAWNS.filter(pw => pw.advent && hasPawn(pw.id)).length} figurines</small>
               <button className="tps-close" onClick={() => setPawnSheet(false)} aria-label="Fermer">✕</button>
             </header>
             <div className="tq-pawn-grid tps-mine">
-              {PAWNS.filter(pw => hasPawn(pw.id)).map(pw => {
+              {ALL_PAWNS.filter(pw => hasPawn(pw.id)).map(pw => {
                 const taken = v.players.find(p => p.pawn === pw.id && p.seat !== v.me && ['joined', 'bot', 'invited'].includes(p.status))
                 return (
                   <button key={pw.id} className={`${myPawn === pw.id ? 'on' : ''} ${taken ? 'taken' : ''}`} disabled={!!taken}
