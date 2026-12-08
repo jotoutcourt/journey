@@ -40,6 +40,7 @@ const LADDERS = {
   'seigneur-des-anneaux': ['Hobbit casanier', 'Voyageur de Bree', 'Rôdeur du Nord', 'Membre de la Communauté', 'Cavalier du Rohan', 'Gardien de Minas Tirith', 'Porteur de l\'Anneau', 'Roi du Gondor'],
   'koh-lanta': ['Touriste égaré', 'Aventurier du premier jour', 'Gardien du feu', 'Pêcheur de bénitiers', 'Ambassadeur', 'Porteur du collier', 'Roi des poteaux', 'Vainqueur de Koh-Lanta'],
   'jeux-jouets': ['Joueur du dimanche', 'Lanceur de dés', 'Bâtisseur de LEGO', 'Roi de la belote', 'Stratège de Catan', 'Maître du Cluedo', 'Grand maître des échecs', 'Roi du jeu de société'],
+  'enfance-2010': ['Bébé des années 2000', 'Fan de Gulli', 'Tresseur de Rainbow Loom', 'Lanceur de Beyblade', 'Dabeur de récré', 'Bâtisseur Minecraft', 'Roi du bottle flip', 'Légende des années 2010'],
   'comedie-musicale': ['Spectateur du dernier rang', 'Fredonneur d\'entracte', 'Figurant', 'Membre du chœur', 'Doublure', 'Premier rôle', 'Star de Broadway', 'Légende de la scène'],
   'cinquante-nuances': ['Lectrice timide', 'Étudiante en littérature', 'Vendeuse de quincaillerie', 'Passagère de Charlie Tango', 'Invitée du bal masqué', 'Déesse intérieure', 'Mademoiselle Steele', 'Madame Grey'],
   logique: ['Esprit embrumé', 'Compteur sur ses doigts', 'Chasseur d\'intrus', 'Déchiffreur de suites', 'Résolveur d\'énigmes', 'Logicien', 'Cerveau d\'acier', 'Génie de la logique'],
