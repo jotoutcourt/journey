@@ -40,6 +40,7 @@ const LADDERS = {
   'seigneur-des-anneaux': ['Hobbit casanier', 'Voyageur de Bree', 'Rôdeur du Nord', 'Membre de la Communauté', 'Cavalier du Rohan', 'Gardien de Minas Tirith', 'Porteur de l\'Anneau', 'Roi du Gondor'],
   'koh-lanta': ['Touriste égaré', 'Aventurier du premier jour', 'Gardien du feu', 'Pêcheur de bénitiers', 'Ambassadeur', 'Porteur du collier', 'Roi des poteaux', 'Vainqueur de Koh-Lanta'],
   'jeux-jouets': ['Joueur du dimanche', 'Lanceur de dés', 'Bâtisseur de LEGO', 'Roi de la belote', 'Stratège de Catan', 'Maître du Cluedo', 'Grand maître des échecs', 'Roi du jeu de société'],
+  'repliques-cultes': ['Spectateur endormi', 'Cinéphile du dimanche', 'Habitué du ciné-club', 'Récitant de Tontons', 'Imitateur de Jacquouille', 'Dialoguiste', 'Héritier d\'Audiard', 'Légende du cinéma'],
   'code-de-la-route': ['Piéton distrait', 'Élève de l\'auto-école', 'Conducteur accompagné', 'Recalé au créneau', 'Jeune conducteur', 'Permis 12 points', 'Moniteur d\'auto-école', 'Inspecteur du permis'],
   'enfance-2000': ['Bébé du bug de l\'an 2000', 'Fan de TF! Jeunesse', 'Tresseur de scoubidous', 'Dresseur de Pokémon', 'Roi du wizz', 'Champion de Wii Sports', 'Danseur de Tecktonik', 'Légende des années 2000'],
   'enfance-2010': ['Bébé des années 2000', 'Fan de Gulli', 'Tresseur de Rainbow Loom', 'Lanceur de Beyblade', 'Dabeur de récré', 'Bâtisseur Minecraft', 'Roi du bottle flip', 'Légende des années 2010'],
