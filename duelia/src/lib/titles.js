@@ -41,6 +41,7 @@ const LADDERS = {
   'koh-lanta': ['Touriste égaré', 'Aventurier du premier jour', 'Gardien du feu', 'Pêcheur de bénitiers', 'Ambassadeur', 'Porteur du collier', 'Roi des poteaux', 'Vainqueur de Koh-Lanta'],
   'jeux-jouets': ['Joueur du dimanche', 'Lanceur de dés', 'Bâtisseur de LEGO', 'Roi de la belote', 'Stratège de Catan', 'Maître du Cluedo', 'Grand maître des échecs', 'Roi du jeu de société'],
   'repliques-cultes': ['Spectateur endormi', 'Cinéphile du dimanche', 'Habitué du ciné-club', 'Récitant de Tontons', 'Imitateur de Jacquouille', 'Dialoguiste', 'Héritier d\'Audiard', 'Légende du cinéma'],
+  jul: ['Touriste du Vieux-Port', 'Auditeur de Skyrock', 'Fan de Tchikita', 'Pilote de cross', 'Membre de la Team JuL', 'Disque d\'or', 'Disque de platine', 'D\'or et de platine'],
   'films-francais': ['Spectateur du dimanche', 'Abonné au ciné', 'Fan de Louis de Funès', 'Habitué de la Nouvelle Vague', 'Pilier de cinémathèque', 'Juré de Cannes', 'Lauréat du César', 'Palme d\'or'],
   'bridgerton': ['Simple domestique', 'Débutante timide', 'Lectrice de Whistledown', 'Invitée du bal masqué', 'Rivale de Cressida', 'Diamant de la saison', 'Vicomtesse Bridgerton', 'Lady Whistledown'],
   'plantes-nature': ['Arroseur distrait', 'Cueilleur de pâquerettes', 'Jardinier du dimanche', 'Promeneur des bois', 'Ramasseur de cèpes', 'Herboriste', 'Botaniste', 'Esprit de la forêt'],
