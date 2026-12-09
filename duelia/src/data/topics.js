@@ -60,6 +60,8 @@ import x_cdr from './extra/code-de-la-route.js'
 import x_rep from './extra/repliques-cultes.js'
 import x_plantes from './extra/plantes-nature.js'
 import x_celine from './extra/celine-dion.js'
+import x_ff from './extra/films-francais.js'
+import x_brid from './extra/bridgerton.js'
 import x_dessins_animes from './extra/dessins-animes.js'
 import x_c_series_cultes from './extra/c-series-cultes.js'
 import x_c_espace from './extra/c-espace.js'
@@ -144,6 +146,8 @@ const EXTRA = {
   'repliques-cultes': x_rep,
   'plantes-nature': x_plantes,
   'celine-dion': x_celine,
+  'films-francais': x_ff,
+  'bridgerton': x_brid,
   'secret-story': x_secret,
   'dessins-animes': x_dessins_animes,
   'c-series-cultes': x_c_series_cultes,
@@ -423,6 +427,8 @@ export const OFFICIAL_TOPICS = [
   T('koh-lanta', 'Koh-Lanta', '🏝️', '#e8a33a', 'Cinéma & TV', 'Totems, poteaux et sentences irrévocables', 0, []),
   T('game-of-thrones', 'Game of Thrones', '🐉', '#7a1f1f', 'Cinéma & TV', 'L\'hiver vient : maisons, dragons et Trône de Fer', 0, []),
   T('jeux-jouets', 'Jeux & jouets', '🎲', '#2f9e8f', 'Culture', 'Monopoly, LEGO, échecs, tarot et jeux de cour', 0, []),
+  T('bridgerton', 'Bridgerton', '💐', '#8fb8e8', 'Cinéma & TV', 'Bals, scandales et Lady Whistledown : la saison commence', 0, []),
+  T('films-francais', 'Films français', '🇫🇷', '#3f51b5', 'Cinéma & TV', 'Des Ch\'tis à la Palme d\'or, de Louis de Funès à Omar Sy', 0, []),
   T('celine-dion', 'Céline Dion', '🎤', '#b5179e', 'Musique', 'De Charlemagne à Las Vegas, de « D\'eux » à Titanic', 0, []),
   T('plantes-nature', 'Plantes & nature', '🌿', '#43a047', 'Sciences', 'Arbres, fleurs, champignons et forêts du monde', 0, []),
   T('repliques-cultes', 'Répliques cultes', '🎬', '#8e44ad', 'Cinéma & TV', 'Du cinéma français : « Tu veux un whisky ? » et toutes les autres', 0, []),
