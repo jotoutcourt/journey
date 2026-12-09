@@ -85,7 +85,7 @@ export const PAWNS = [
 // les 4 premières figurines sont offertes ; les autres se débloquent au hasard (figurine mystère, 20 lingots)
 // Pions exclusifs du calendrier de l'Avent (images à ajouter dans public/traque/pions/ et pions-hd/)
 export const ADVENT_PAWNS = [
-  { id: 'noel-1', name: 'Le Loup à la quiche' },
+  { id: 'noel-1', name: 'Le Mal Aimé' },
 ].map(p => ({ ...p, advent: true, img: `/traque/pions/${p.id}.webp` }))
 // toutes les figurines (les exclusives de l'Avent n'apparaissent que si on les possède)
 export const ALL_PAWNS = [...PAWNS, ...ADVENT_PAWNS]
