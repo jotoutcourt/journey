@@ -56,6 +56,7 @@ import x_grey from './extra/cinquante-nuances.js'
 import x_cm from './extra/comedie-musicale.js'
 import x_e2010 from './extra/enfance-2010.js'
 import x_e2000 from './extra/enfance-2000.js'
+import x_cdr from './extra/code-de-la-route.js'
 import x_dessins_animes from './extra/dessins-animes.js'
 import x_c_series_cultes from './extra/c-series-cultes.js'
 import x_c_espace from './extra/c-espace.js'
@@ -136,6 +137,7 @@ const EXTRA = {
   'comedie-musicale': x_cm,
   'enfance-2010': x_e2010,
   'enfance-2000': x_e2000,
+  'code-de-la-route': x_cdr,
   'secret-story': x_secret,
   'dessins-animes': x_dessins_animes,
   'c-series-cultes': x_c_series_cultes,
@@ -415,6 +417,7 @@ export const OFFICIAL_TOPICS = [
   T('koh-lanta', 'Koh-Lanta', '🏝️', '#e8a33a', 'Cinéma & TV', 'Totems, poteaux et sentences irrévocables', 0, []),
   T('game-of-thrones', 'Game of Thrones', '🐉', '#7a1f1f', 'Cinéma & TV', 'L\'hiver vient : maisons, dragons et Trône de Fer', 0, []),
   T('jeux-jouets', 'Jeux & jouets', '🎲', '#2f9e8f', 'Culture', 'Monopoly, LEGO, échecs, tarot et jeux de cour', 0, []),
+  T('code-de-la-route', 'Code de la route', '🚦', '#e53935', 'Culture', 'Vitesses, panneaux, points : auras-tu ton 35/40 ?', 0, []),
   T('enfance-2000', 'Enfance 2000', '📟', '#ff9f43', 'Culture', 'Pokémon, Lizzie McGuire, la Star Ac\' et la Nintendo DS', 0, []),
   T('enfance-2010', 'Enfance 2010', '🎒', '#29b6f6', 'Culture', 'Minions, Minecraft, Gangnam Style et Rainbow Loom', 0, []),
   T('comedie-musicale', 'Comédie musicale', '🎭', '#c2185b', 'Musique', 'De Starmania à Hamilton, de Notre-Dame de Paris à Wicked', 0, []),
