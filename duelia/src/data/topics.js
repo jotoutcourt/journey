@@ -58,6 +58,8 @@ import x_e2010 from './extra/enfance-2010.js'
 import x_e2000 from './extra/enfance-2000.js'
 import x_cdr from './extra/code-de-la-route.js'
 import x_rep from './extra/repliques-cultes.js'
+import x_plantes from './extra/plantes-nature.js'
+import x_celine from './extra/celine-dion.js'
 import x_dessins_animes from './extra/dessins-animes.js'
 import x_c_series_cultes from './extra/c-series-cultes.js'
 import x_c_espace from './extra/c-espace.js'
@@ -140,6 +142,8 @@ const EXTRA = {
   'enfance-2000': x_e2000,
   'code-de-la-route': x_cdr,
   'repliques-cultes': x_rep,
+  'plantes-nature': x_plantes,
+  'celine-dion': x_celine,
   'secret-story': x_secret,
   'dessins-animes': x_dessins_animes,
   'c-series-cultes': x_c_series_cultes,
@@ -165,7 +169,7 @@ const MORE = Object.fromEntries(Object.entries(import.meta.glob('./more/*.js', {
 const CASTING = /qui (joue|incarne|interpr[eè]te)|quel(le)? (acteur|actrice|comédien(ne)?) (joue|incarne|interpr)|incarn[ée]e? par|interpr[ée]t[ée]e? par/i
 const CASTING_MAX = { cinema: 15 }
 // thèmes musicaux : « qui interprète » désigne le chanteur, pas un rôle → pas de limite
-for (const id of ['musique', 'chanson-francaise', 'annees-80-90', 'pop-girlies', 'taylor-swift', 'one-direction', 'c-eras', 'c-pop2000', 'mylene-farmer', 'rap-francais', 'comedie-musicale']) CASTING_MAX[id] = Infinity
+for (const id of ['musique', 'chanson-francaise', 'annees-80-90', 'pop-girlies', 'taylor-swift', 'one-direction', 'c-eras', 'c-pop2000', 'mylene-farmer', 'rap-francais', 'comedie-musicale', 'celine-dion']) CASTING_MAX[id] = Infinity
 const merge = (id, base) => {
   const seen = new Set()
   const all = [...base, ...(EXTRA[id] || []), ...(MORE[id] || [])].filter(([q]) => !seen.has(q) && seen.add(q))
@@ -419,6 +423,8 @@ export const OFFICIAL_TOPICS = [
   T('koh-lanta', 'Koh-Lanta', '🏝️', '#e8a33a', 'Cinéma & TV', 'Totems, poteaux et sentences irrévocables', 0, []),
   T('game-of-thrones', 'Game of Thrones', '🐉', '#7a1f1f', 'Cinéma & TV', 'L\'hiver vient : maisons, dragons et Trône de Fer', 0, []),
   T('jeux-jouets', 'Jeux & jouets', '🎲', '#2f9e8f', 'Culture', 'Monopoly, LEGO, échecs, tarot et jeux de cour', 0, []),
+  T('celine-dion', 'Céline Dion', '🎤', '#b5179e', 'Musique', 'De Charlemagne à Las Vegas, de « D\'eux » à Titanic', 0, []),
+  T('plantes-nature', 'Plantes & nature', '🌿', '#43a047', 'Sciences', 'Arbres, fleurs, champignons et forêts du monde', 0, []),
   T('repliques-cultes', 'Répliques cultes', '🎬', '#8e44ad', 'Cinéma & TV', 'Du cinéma français : « Tu veux un whisky ? » et toutes les autres', 0, []),
   T('code-de-la-route', 'Code de la route', '🚦', '#e53935', 'Culture', 'Vitesses, panneaux, points : auras-tu ton 35/40 ?', 0, []),
   T('enfance-2000', 'Enfance 2000', '📟', '#ff9f43', 'Culture', 'Pokémon, Lizzie McGuire, la Star Ac\' et la Nintendo DS', 0, []),
