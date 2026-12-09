@@ -1216,7 +1216,7 @@ export default function App() {
             <div className="nt-list">
               {newTopics.map(byId).filter(Boolean).map(t => (
                 <button key={t.id} className="nt-topic" onClick={() => { setNewTopics([]); go({ name: 'topic', id: t.id }) }}>
-                  <TopicIcon topic={t} size={34} /><span><b>{t.name}</b><small>{t.questions.length} questions</small></span><i aria-hidden="true">›</i>
+                  <TopicIcon topic={t} size={44} /><span className="nt-txt"><b>{t.name}</b><small>{t.questions.length} questions</small></span><i aria-hidden="true">›</i>
                 </button>
               ))}
             </div>
