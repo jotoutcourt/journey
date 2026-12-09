@@ -1,6 +1,6 @@
 // Kraken hors ligne : l'appli se lance même sans réseau (duels contre l'IA, ascension, thèmes).
 // Les échanges avec le serveur (comptes, classements, duels en direct) ne passent jamais par le cache.
-const CACHE = 'duelia-v290'
+const CACHE = 'duelia-v291'
 // Médias lourds qui ne changent pas d'une version à l'autre (musique, voix, photos) : cache séparé, gardé entre les mises à jour
 const MEDIA = 'kraken-media-v1'
 const isMedia = (p) => p.startsWith('/musique/') || p.startsWith('/voix/') || p.startsWith('/animaux/')
@@ -51,7 +51,7 @@ self.addEventListener('push', (e) => {
   const badge = Number.isInteger(d.badge) && self.navigator.setAppBadge
     ? (d.badge ? self.navigator.setAppBadge(d.badge) : self.navigator.clearAppBadge()).catch(() => {}) : Promise.resolve()
   e.waitUntil(badge.then(() => self.registration.showNotification(d.title || 'Kraken', {
-    body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/' }, tag: d.url || 'duelia',
+    body: d.body || '', icon: new Date().getMonth() === 11 ? '/noel/icone/icon-192.png' : '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/' }, tag: d.url || 'duelia',
   })))
 })
 self.addEventListener('notificationclick', (e) => {
