@@ -40,6 +40,7 @@ const LADDERS = {
   'seigneur-des-anneaux': ['Hobbit casanier', 'Voyageur de Bree', 'Rôdeur du Nord', 'Membre de la Communauté', 'Cavalier du Rohan', 'Gardien de Minas Tirith', 'Porteur de l\'Anneau', 'Roi du Gondor'],
   'koh-lanta': ['Touriste égaré', 'Aventurier du premier jour', 'Gardien du feu', 'Pêcheur de bénitiers', 'Ambassadeur', 'Porteur du collier', 'Roi des poteaux', 'Vainqueur de Koh-Lanta'],
   'jeux-jouets': ['Joueur du dimanche', 'Lanceur de dés', 'Bâtisseur de LEGO', 'Roi de la belote', 'Stratège de Catan', 'Maître du Cluedo', 'Grand maître des échecs', 'Roi du jeu de société'],
+  'enfance-2000': ['Bébé du bug de l\'an 2000', 'Fan de TF! Jeunesse', 'Tresseur de scoubidous', 'Dresseur de Pokémon', 'Roi du wizz', 'Champion de Wii Sports', 'Danseur de Tecktonik', 'Légende des années 2000'],
   'enfance-2010': ['Bébé des années 2000', 'Fan de Gulli', 'Tresseur de Rainbow Loom', 'Lanceur de Beyblade', 'Dabeur de récré', 'Bâtisseur Minecraft', 'Roi du bottle flip', 'Légende des années 2010'],
   'comedie-musicale': ['Spectateur du dernier rang', 'Fredonneur d\'entracte', 'Figurant', 'Membre du chœur', 'Doublure', 'Premier rôle', 'Star de Broadway', 'Légende de la scène'],
   'cinquante-nuances': ['Lectrice timide', 'Étudiante en littérature', 'Vendeuse de quincaillerie', 'Passagère de Charlie Tango', 'Invitée du bal masqué', 'Déesse intérieure', 'Mademoiselle Steele', 'Madame Grey'],
