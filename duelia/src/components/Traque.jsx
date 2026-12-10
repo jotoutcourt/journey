@@ -1566,7 +1566,11 @@ export function TraqueTV() {
         if (!alive) return
         if (nv?.missing) { try { localStorage.removeItem(TV_KEY) } catch { /* idem */ } setCode(null); return }
         if (nv?.waiting) { verRef.current = -1; setV(null) }
-        else if (nv && (nv.version !== verRef.current || nv.data?.left_ms != null)) { verRef.current = nv.version; setV(nv) }
+        else if (nv) {
+          // la version ne bouge pas quand quelqu'un rejoint le salon : on compare aussi la partie et les joueurs
+          const sig = `${nv.id}|${nv.version}|${nv.status}|${nv.phase}|${(nv.players || []).map(p => `${p.seat}:${p.status}:${p.pawn}:${p.name}`).join(',')}`
+          if (sig !== verRef.current || nv.data?.left_ms != null) { verRef.current = sig; setV(nv) }
+        }
         setErr(null)
       } catch { if (alive) setErr('Connexion perdue… on réessaie.') } finally { inflight = false }
     }
