@@ -191,7 +191,7 @@ export function Party({ partyId, friends, onExit }) {
           </div>
         ))}
       </div>
-      <h2 className="question"><QuestionText text={q?.q} /></h2>
+      <h2 className="question"><QuestionText text={q?.q} reveal={reveal} /></h2>
       <div className="options">
         {q?.options.map((o, i) => {
           let cls = 'opt'

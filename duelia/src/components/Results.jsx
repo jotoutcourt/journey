@@ -185,7 +185,7 @@ export default function Results({ data, me, onRematch, onAnother, onTopic, onSha
             const m = log.me[i], o = log.opp[i]
             return (
               <li key={i}>
-                <p><QuestionText text={q.q} /></p>
+                <p><QuestionText text={q.q} reveal /></p>
                 <div className="recap-row">
                   <span className={m?.pts ? 'ok' : 'ko'}>Toi {m?.pts ? `+${m.pts}` : '✗'}</span>
                   <span className="recap-ans">{q.options[q.correct]}</span>

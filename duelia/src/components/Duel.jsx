@@ -53,7 +53,7 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
   const rounds = questions.length
   // Photos (thème « Quel est cet animal ? ») : on les charge toutes dès le début du duel
   useEffect(() => {
-    for (const x of questions) { const m = /\[photo:([^\]]+)\]/.exec(x.q || ''); if (m) new Image().src = m[1] }
+    for (const x of questions) { const m = /\[photo:([^\]]+)\]/.exec(x.q || ''); if (m) { new Image().src = m[1]; const h = /^(\/pokemon\/[a-z0-9-]+?)-(ombre|zoom|flou|pix)\.webp$/.exec(m[1]); if (h) new Image().src = h[1] + '.webp' } }
   }, [questions])
   const q = questions[round]
   const last = round === rounds - 1
@@ -372,7 +372,7 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
         </div>
       ) : (
         <div className="qa" key={'q' + round}>
-          <h2 className="question"><QuestionText text={q.q} /></h2>
+          <h2 className="question"><QuestionText text={q.q} reveal={reveal} /></h2>
           <div className="options">
             {q.options.map((opt, i) => {
               let cls = 'opt'

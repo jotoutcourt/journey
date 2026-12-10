@@ -808,7 +808,7 @@ function Quiz({ v, d, left, me, topicOf, onAnswer, onJoker }) {
         {(d.kind === 'duel' || !inIt) && <small className="tq-quiz-who">{who}</small>}
       </div>
       {!d.reveal && left != null && <div className="tq-timer"><i style={{ width: `${Math.min(100, (left / total) * 100)}%` }} /></div>}
-      <p className="tq-q"><QuestionText text={d.q} /></p>
+      <p className="tq-q"><QuestionText text={d.q} reveal={!!d.reveal} /></p>
       <div className="tq-opts">
         {(d.o || []).map((o, i) => {
           const removed = d.removed?.includes(i)
