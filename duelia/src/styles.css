@@ -1186,3 +1186,7 @@ img { -webkit-user-drag: none; }
 .cn-go { padding: 8px 14px; border-radius: 12px; background: var(--gold); color: #2a1600; font-weight: 800; }
 .cn-close { width: 40px; border: 0; background: none; color: var(--muted); font-size: 22px; cursor: pointer; }
 .pod-defy .btn-small { height: 26px; padding: 0 10px; font-size: 12px; margin-top: 2px; }
+.tp-defy { margin: 14px 0 0; }
+.rival-sheet { max-height: 80dvh; display: flex; flex-direction: column; }
+.rival-sheet .ranking { overflow-y: auto; margin: 6px 0 10px; }
+.rival-sheet .rank-row .btn-small { height: 32px; }

@@ -182,6 +182,9 @@ export function TopicPage({ st, topic, go, toggleFollow, shareTopic, deleteTopic
   const champFriend = friends.find(f => f.player_id === champ.playerId)
   const followers = (topic.followers || 0) + (following ? 1 : 0)
   const seenPct = Math.round(((stats.seen?.length || 0) / topic.questions.length) * 100)
+  // joueurs du classement que l'on peut défier (amis ou non)
+  const rivals = board.filter(r => !r.isMe && r.playerId && r.rank).slice(0, 30)
+  const [pickRival, setPickRival] = useState(false)
 
   return (
     <div className="screen topic-page" style={{ '--c': topic.color }}>
@@ -235,6 +238,32 @@ export function TopicPage({ st, topic, go, toggleFollow, shareTopic, deleteTopic
             <small><TierIcon rating={champ.xp} /> {tierOf(champ.xp).name} · cote {fmt(champ.xp)}</small>
           </div>
           {!champ.isMe && (champFriend || champ.playerId) && onChallengeFriend && <button className="btn btn-small btn-gold" onClick={() => onChallengeFriend(champFriend || asTarget(champ))}>Défier</button>}
+        </div>
+      )}
+
+      {rivals.length > 0 && onChallengeFriend && !lockPrice && (
+        <button className="btn btn-secondary wide tp-defy" onClick={() => setPickRival(true)}>⚔️ Défier les joueurs du classement</button>
+      )}
+      {pickRival && (
+        <div className="sheet-backdrop" onClick={() => setPickRival(false)}>
+          <div className="sheet rival-sheet" onClick={e => e.stopPropagation()}>
+            <h2>⚔️ Qui veux-tu défier ?</h2>
+            <p className="sheet-sub">Les joueurs classés sur « {topic.name} », amis ou non.</p>
+            <ol className="ranking">
+              {rivals.map(r => (
+                <li key={r.id} className="rank-row">
+                  <span className="rk">{r.rank}</span>
+                  <Avatar seed={r.avatar} photo={r.photo} size={40} />
+                  <div className="rk-info">
+                    <b>{r.flag} {r.name}{friends.some(f => f.player_id === r.playerId) ? ' · ami' : ''}</b>
+                    <small><TierIcon rating={r.xp} /> {tierOf(r.xp).name} · cote {fmt(r.xp)}</small>
+                  </div>
+                  <button className="btn btn-small btn-primary" onClick={() => { setPickRival(false); onChallengeFriend(friends.find(f => f.player_id === r.playerId) || asTarget(r)) }}>Défier</button>
+                </li>
+              ))}
+            </ol>
+            <button className="btn btn-ghost wide" onClick={() => setPickRival(false)}>Fermer</button>
+          </div>
         </div>
       )}
 
