@@ -685,7 +685,7 @@ function Die() {
   return <img className="tq-die-img" src="/traque/de.webp" alt="" draggable="false" />
 }
 const CASE_IMG = new Set(['general', 'spec', 'truce', 'chest', 'current', 'tentacle', 'shortcut', 'shop', 'crab', 'bubble', 'cursed', 'puffer', 'whirl', 'shark', 'cannon', 'hatch', 'hold', 'crew', 'leak', 'cargo', 'grapple', 'rum', 'anchor', 'mutiny', 'siren', 'lantern'])
-const OBJ_IMG = ['double', 'ancre', 'joker', 'vol', 'echange']
+const OBJ_IMG = ['double', 'ancre', 'joker', 'vol', 'echange', 'bouclier']
 const Obj = ({ k }) => OBJ_IMG.includes(k) ? <img className="tq-obj" src={sk(`/traque/ico/obj-${k}.webp`)} alt="" draggable="false" /> : <span className="tq-obj tq-obj-emo">{ITEMS[k]?.icon || '❔'}</span>
 
 function Frame({ img = '/traque/cadre-duel.webp', title, children, cta, onClose, className = '', badge, hero }) {
