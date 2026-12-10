@@ -1,6 +1,7 @@
 // La Traque du Kraken : salon (invitations, robots, spécialités) puis plateau en direct.
 // Le serveur tient tout le jeu ; l'appli l'interroge chaque seconde et anime ce qui change.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import Avatar from './Avatar.jsx'
 import TopicIcon from './TopicIcon.jsx'
 import QuestionText from './QuestionText.jsx'
@@ -454,7 +455,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
     lastPhase.current = v.phase + d.idx + d.reveal
     try {
       if (v.phase === 'show') sfx.dice?.()
-      if (v.phase === 'quiz' && d.reveal && !tv) (d.ans?.[v.me]?.[d.idx]?.[0] === d.c ? sfx.good : sfx.bad)?.()
+      if (v.phase === 'quiz' && d.reveal && !tv) (hitOf(d.ans?.[v.me]?.[d.idx], d.c) ? sfx.good : sfx.bad)?.()
       if (v.phase === 'done') sfx.levelUp?.()
     } catch { /* sons facultatifs */ }
   }, [v.phase, d.idx, d.reveal]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -551,6 +552,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
       {v.phase === 'intro' && <Intro v={v} d={d} left={left} topicOf={topicOf} onReady={() => act(() => api.traqueReady(gameId))} />}
       {v.phase === 'shop' && <Shop v={v} d={d} me={me} left={left} onBuy={(k) => act(() => api.traqueBuy(gameId, k))} onLeave={() => act(() => api.traqueShopLeave(gameId))} />}
       {v.phase === 'quiz' && <div className="tq-quiz-wrap"><Quiz v={v} d={d} left={left} me={me} topicOf={topicOf} onAnswer={(i) => act(() => api.traqueAnswer(gameId, d.idx, i))}
+        onWrite={(txt) => act(() => api.traqueWrite(gameId, d.idx, txt))}
         onJoker={() => act(() => api.traqueUse(gameId, 'joker'))} /></div>}
       {v.phase === 'done' && <div className="tq-quiz-wrap"><Finale v={v} onExit={onExit} voice={peers.length > 0 && !hungUp ? voice : null} onHangUp={onHangUp} /></div>}
 
@@ -777,13 +779,21 @@ function IntroFrame({ v, d, left, topicOf, onReady }) {
   )
 }
 
-function Quiz({ v, d, left, me, topicOf, onAnswer, onJoker }) {
+// réponse écrite : 10 + n = bonne réponse écrite, 20 = mauvaise réponse écrite
+const chOf = (a) => (Array.isArray(a) ? a[0] : null)
+const hitOf = (a, c) => { const x = chOf(a); return x != null && x >= 0 && x < 20 && x % 10 === c }
+const wroteOf = (a) => chOf(a) >= 10
+// coups portés : une bonne réponse écrite compte double
+const hitPts = (a, c) => (hitOf(a, c) ? (wroteOf(a) ? 2 : 1) : 0)
+
+function Quiz({ v, d, left, me, topicOf, onAnswer, onWrite, onJoker }) {
   // combat final : on compte les coups portés au Kraken (4 bonnes réponses pour le tuer)
   const [hitMap, setHitMap] = useState({})
-  const hitNow = d.kind === 'final' && d.reveal && d.ans?.[d.seats?.[0]]?.[d.idx]?.[0] === d.c
-  const hits = Object.entries(hitMap).filter(([k, x]) => x && Number(k) !== d.idx).length + (hitNow ? 1 : 0)
+  const hero = d.seats?.[0]
+  const hitNow = d.kind === 'final' && d.reveal ? hitPts(d.ans?.[hero]?.[d.idx], d.c) : 0
+  const hits = Object.entries(hitMap).filter(([k]) => Number(k) !== d.idx).reduce((n, [, x]) => n + (Number(x) || 0), 0) + hitNow
   // trêve : lingots gagnés sur cette question (1 par bonne réponse, +2 si tout le monde a juste)
-  const goldNow = d.kind === 'truce' && d.reveal ? (() => { const ok = (d.seats || []).filter(s => d.ans?.[s]?.[d.idx]?.[0] === d.c).length; return ok + (ok === (d.seats || []).length && ok > 0 ? 2 : 0) })() : 0
+  const goldNow = d.kind === 'truce' && d.reveal ? (() => { const ok = (d.seats || []).filter(s => hitOf(d.ans?.[s]?.[d.idx], d.c)).length; return ok + (ok === (d.seats || []).length && ok > 0 ? 2 : 0) })() : 0
   useEffect(() => {
     if (!d.reveal) return
     try {
@@ -794,19 +804,46 @@ function Quiz({ v, d, left, me, topicOf, onAnswer, onJoker }) {
   }, [d.reveal, d.idx]) // eslint-disable-line react-hooks/exhaustive-deps
   const mine = d.ans?.[v.me]?.[d.idx]
   const inIt = d.seats?.includes(v.me)
-  const picked = Array.isArray(mine) ? mine[0] : null
+  const picked = chOf(mine)
+  const wrote = picked != null && picked >= 10
+  const shown = wrote ? null : picked
+  // « J'écris la réponse » ou « Voir 4 réponses » : 3 s pour choisir, sinon les 4 réponses s'affichent
+  const qk = `${d.topic}-${d.idx}-${d.q}`
+  const [mode, setMode] = useState({ k: null, m: 'ask' })
+  const m = mode.k === qk ? mode.m : 'ask'
+  const [typed, setTyped] = useState({ k: null, t: '' })
+  const txt = typed.k === qk ? typed.t : ''
+  const writeRef = useRef(null)
+  const canWrite = !!d.write && inIt && !d.reveal && picked == null
+  useEffect(() => {
+    if (!canWrite || m !== 'ask') return
+    const id = setTimeout(() => setMode({ k: qk, m: 'opts' }), 3000)
+    return () => clearTimeout(id)
+  }, [canWrite, m, qk])
+  const hideOpts = canWrite && m !== 'opts'
+  const [sentText, setSentText] = useState({})
+  const sendWrite = (e) => {
+    e?.preventDefault()
+    const t = txt.trim()
+    if (!t) return
+    setSentText(x => ({ ...x, [qk]: t }))
+    onWrite(t)
+  }
   const total = d.hard ? 9000 : 12000
   const boss = d.kind === 'final' && d.ctx?.boss === 'leviathan'
-  // Léviathan : 3 yeux ; bonne réponse = un œil crevé, erreur = un œil qui se rouvre
-  const eyes = boss ? [...Object.entries(hitMap).filter(([k]) => Number(k) !== d.idx).sort((a, b) => a[0] - b[0]).map(([, x]) => x), ...(d.reveal ? [hitNow] : [])]
-    .reduce((e, ok) => (e === 0 ? 0 : ok ? e - 1 : Math.min(3, e + 1)), 3) : 3
-  const lostNow = d.kind === 'boarding' && d.reveal ? (d.seats || []).filter(s => d.ans?.[s]?.[d.idx]?.[0] !== d.c).length : 0
+  // Léviathan : 3 yeux ; bonne réponse = un œil crevé (deux si écrite), erreur = un œil qui se rouvre
+  const eyes = boss ? [...Object.entries(hitMap).filter(([k]) => Number(k) !== d.idx).sort((a, b) => a[0] - b[0]).map(([, x]) => Number(x) || 0), ...(d.reveal ? [hitNow] : [])]
+    .reduce((e, ok) => (e === 0 ? 0 : ok ? Math.max(0, e - ok) : Math.min(3, e + 1)), 3) : 3
+  const lostNow = d.kind === 'boarding' && d.reveal ? (d.seats || []).filter(s => !hitOf(d.ans?.[s]?.[d.idx], d.c)).length : 0
   const label = { solo: d.ctx?.reason === 'own' ? '⭐ Ta spécialité' : d.ctx?.reason === 'shortcut' ? '🚪 Raccourci' : d.ctx?.reason === 'shark' ? '🦈 Survie' : '❓ Question', duel: '⚔️ Duel', truce: '🤝 Trêve : remplissez le trésor !', boarding: '🏴‍☠️ Abordage : défendez le trésor !', final: boss ? '🐉 Le Léviathan' : '🐙 Combat final' }[d.kind]
-  const who = d.seats?.map(s => s === v.me ? 'Toi' : bare(v.players.find(p => p.seat === s)?.name)).join(' vs ')
+  const nameOf = (s) => (s === v.me ? 'Toi' : bare(v.players.find(p => p.seat === s)?.name))
+  const who = d.seats?.map(nameOf).join(' vs ')
   const t = topicOf(d.topic)
+  // à la révélation : qui a écrit quoi
+  const writers = d.reveal ? (d.seats || []).filter(s => wroteOf(d.ans?.[s]?.[d.idx])) : []
   return (
     <div className={`tq-quiz k-${d.kind}`}>
-      {d.kind === 'final' && (boss ? <LeviathanEyes n={eyes} /> : <KrakenHP hp={4 - hits} />)}
+      {d.kind === 'final' && (boss ? <LeviathanEyes n={eyes} /> : <KrakenHP hp={Math.max(0, 4 - hits)} />)}
       {lostNow > 0 && <div className="tq-stolen">🏴‍☠️ −{lostNow} lingots</div>}
       {d.kind === 'truce' && d.reveal && goldNow > 0 && <GoldRain key={d.idx} n={goldNow} />}
       <div className="tq-quiz-head">
@@ -816,21 +853,42 @@ function Quiz({ v, d, left, me, topicOf, onAnswer, onJoker }) {
       </div>
       {!d.reveal && left != null && <div className="tq-timer"><i style={{ width: `${Math.min(100, (left / total) * 100)}%` }} /></div>}
       <p className="tq-q"><QuestionText text={d.q} reveal={!!d.reveal} /></p>
-      <div className="tq-opts">
-        {(d.o || []).map((o, i) => {
-          const removed = d.removed?.includes(i)
-          const cls = d.reveal ? (i === d.c ? 'good' : i === picked ? 'bad' : '') : i === picked ? 'picked' : ''
-          const pickers = d.reveal ? d.seats.filter(s => d.ans?.[s]?.[d.idx]?.[0] === i) : []
-          return (
-            <button key={i} className={`tq-opt ${cls}`} disabled={!inIt || d.reveal || picked != null || removed} style={removed ? { opacity: 0.25 } : undefined} onClick={() => onAnswer(i)}>
-              {o}
-              {pickers.length > 0 && <span className="tq-pickers">{pickers.map(s => <i key={s} style={{ background: SEAT_COLORS[s] }} />)}</span>}
-            </button>
-          )
-        })}
-      </div>
+      {writers.map(s => {
+        const ok = hitOf(d.ans?.[s]?.[d.idx], d.c)
+        const said = d.typed?.[`${s}:${d.idx}`] || (s === v.me ? sentText[qk] : null)
+        return <p key={s} className={`cash-msg tq-wmsg ${ok ? '' : 'ko'}`}>✍️ {s === v.me ? 'Tu as' : `${nameOf(s)} a`} écrit{said ? ` « ${said} »` : ' la réponse'} {ok ? (d.kind === 'final' ? '✅ coup double !' : '✅ gains doublés !') : '❌'}</p>
+      })}
+      {canWrite && m === 'ask' && (
+        <div className="cash-ask tq-cash">
+          <i className="cash-timer" />
+          <button className="cash-btn cash" onClick={() => { flushSync(() => setMode({ k: qk, m: 'write' })); writeRef.current?.focus() /* même geste : le clavier s'ouvre sur iPhone */ }}><b>✍️ J'écris la réponse</b><small>{d.kind === 'final' ? 'Coup double' : 'Gains doublés'}</small></button>
+          <button className="cash-btn carre" onClick={() => setMode({ k: qk, m: 'opts' })}><b>👀 Voir 4 réponses</b><small>Gains normaux</small></button>
+        </div>
+      )}
+      {canWrite && m === 'write' && (
+        <form className="cash-form tq-cash" onSubmit={sendWrite}>
+          <input ref={writeRef} value={txt} onChange={e => setTyped({ k: qk, t: e.target.value })} placeholder="Ta réponse…" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={40} enterKeyHint="send" />
+          <button type="submit" disabled={!txt.trim()}>OK</button>
+        </form>
+      )}
+      {wrote && !d.reveal && <p className="cash-msg tq-wmsg">✍️ Réponse envoyée{sentText[qk] ? ` : « ${sentText[qk]} »` : ''}</p>}
+      {!hideOpts && (
+        <div className="tq-opts">
+          {(d.o || []).map((o, i) => {
+            const removed = d.removed?.includes(i)
+            const cls = d.reveal ? (i === d.c ? 'good' : i === shown ? 'bad' : '') : i === shown ? 'picked' : ''
+            const pickers = d.reveal ? d.seats.filter(s => { const x = chOf(d.ans?.[s]?.[d.idx]); return x != null && x >= 0 && x < 20 && x % 10 === i }) : []
+            return (
+              <button key={i} className={`tq-opt ${cls}`} disabled={!inIt || d.reveal || picked != null || removed} style={removed ? { opacity: 0.25 } : undefined} onClick={() => onAnswer(i)}>
+                {o}
+                {pickers.length > 0 && <span className="tq-pickers">{pickers.map(s => <i key={s} style={{ background: SEAT_COLORS[s] }} />)}</span>}
+              </button>
+            )
+          })}
+        </div>
+      )}
       <div className="tq-quiz-foot">
-        {inIt && !d.reveal && picked == null && !['truce', 'boarding'].includes(d.kind) && me?.items?.includes('joker') && !d.removed && <button className="btn btn-small btn-secondary" onClick={onJoker}><Obj k="joker" /> Joker 50/50</button>}
+        {inIt && !d.reveal && picked == null && !hideOpts && !['truce', 'boarding'].includes(d.kind) && me?.items?.includes('joker') && !d.removed && <button className="btn btn-small btn-secondary" onClick={onJoker}><Obj k="joker" /> Joker 50/50</button>}
         {!d.reveal && <span className="tq-answered">{d.seats.map(s => <i key={s} title={v.players.find(p => p.seat === s)?.name} className={d.ans?.[s]?.[d.idx] ? 'ok' : ''} style={{ '--c': SEAT_COLORS[s] }} />)}</span>}
         {!inIt && !d.reveal && <small className="muted">Tu regardes…</small>}
       </div>
@@ -1705,7 +1763,10 @@ function useTvVoice(v, on, music) {
         : `Question pour ${who[0]}. Thème : ${topic(d.topic)}.`, music)
     })
     else if (v.phase === 'quiz' && !d.reveal) once('q', `${d.topic}-${d.idx}-${d.q}`, () => tvSay(d.q, music))
-    else if (v.phase === 'quiz' && d.reveal && d.c != null) once('r', `${d.topic}-${d.idx}-${d.q}`, () => tvSay(`La bonne réponse : ${d.o?.[d.c]}.`, music))
+    else if (v.phase === 'quiz' && d.reveal && d.c != null) once('r', `${d.topic}-${d.idx}-${d.q}`, () => {
+      const w = (d.seats || []).filter(s => { const x = d.ans?.[s]?.[d.idx]?.[0]; return x != null && x >= 10 && x < 20 && x % 10 === d.c }).map(name)
+      tvSay(`La bonne réponse : ${d.o?.[d.c]}.${w.length ? ` ${w.join(' et ')} ${w.length > 1 ? 'l\'ont' : 'l\'a'} écrite, gains doublés !` : ''}`, music)
+    })
     else if (v.phase === 'event' && d.text && !d.fx?.order) once('ev', d.text, () => tvSay(d.text, music))
     if (d.flash?.id) once('flash', d.flash.id, () => tvSay(d.flash.t, music))
   }, [v, on]) // eslint-disable-line react-hooks/exhaustive-deps

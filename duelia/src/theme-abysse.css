@@ -2516,3 +2516,9 @@ html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e028
 .cash-tag { position: absolute; right: -8px; bottom: -6px; font-style: normal; font-size: 13px; }
 .cash-msg { margin: -14px 0 10px !important; }
 .cash-msg.ko { color: #ff8c9b; }
+
+/* Traque : « J'écris la réponse » */
+.tq-quiz .tq-cash { margin: 14px 0 6px; padding-bottom: 0; }
+.tq-quiz .cash-ask.tq-cash { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: relative; }
+.tq-quiz .cash-form.tq-cash { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.tq-quiz .cash-msg.tq-wmsg { margin: 4px 0 8px !important; }
