@@ -2495,7 +2495,7 @@ html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e028
 /* ===== Cash ou carré (Qui est ce Pokémon ?) ===== */
 .duel .cash-ask { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding-bottom: 18vh; }
 .cash-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 8px; border: 0; border-radius: 20px; cursor: pointer; animation: pop .35s both; }
-.cash-btn b { font: 900 22px var(--display); }
+.cash-btn b { font: 900 18px var(--display); line-height: 1.15; text-align: center; }
 .cash-btn small { font-size: 12.5px; font-weight: 700; opacity: .85; }
 .cash-btn.cash { background: linear-gradient(180deg, #ffd54a, #f0a800); color: #4a2c00; box-shadow: 0 5px 0 #a86f00, 0 0 24px #ffc94066; }
 .cash-btn.carre { background: #f5efff; color: #22124a; box-shadow: 0 5px 0 #cbb6f2; animation-delay: .07s; }

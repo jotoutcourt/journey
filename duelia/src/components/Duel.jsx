@@ -395,22 +395,22 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
           <h2 className="question"><QuestionText text={q.q} reveal={reveal} /></h2>
           {cashable && pick === 'ask' && phase === 'play' && !mine && (
             <div className="cash-ask">
-              <button className="cash-btn cash" onClick={() => { flushSync(() => setPick('cash')); cashRef.current?.focus() /* même geste : le clavier s'ouvre sur iPhone */ }}><b>💰 Cash</b><small>Tape le nom · points ×2</small></button>
-              <button className="cash-btn carre" onClick={() => setPick('carre')}><b>🔢 Carré</b><small>4 propositions</small></button>
+              <button className="cash-btn cash" onClick={() => { flushSync(() => setPick('cash')); cashRef.current?.focus() /* même geste : le clavier s'ouvre sur iPhone */ }}><b>✍️ J'écris le nom</b><small>Points doublés</small></button>
+              <button className="cash-btn carre" onClick={() => setPick('carre')}><b>👀 Voir 4 réponses</b><small>Points normaux</small></button>
               <i className="cash-timer" />
             </div>
           )}
           {cashable && pick === 'cash' && !reveal && (
             <form className={`cash-form ${mine ? (mine.pts > 0 ? 'ok' : 'ko') : ''}`} onSubmit={(e) => { e.preventDefault(); submitCash(e.timeStamp) }}>
-              <input ref={cashRef} value={typed} onChange={e => setTyped(e.target.value)} disabled={!!mine || phase !== 'play'} placeholder="Nom du Pokémon…"
+              <input ref={cashRef} value={typed} onChange={e => setTyped(e.target.value)} disabled={!!mine || phase !== 'play'} placeholder="Écris le nom du Pokémon…"
                 autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck="false" enterKeyHint="send" maxLength={30} />
               <button type="submit" disabled={!!mine || !typed.trim() || phase !== 'play'}>OK</button>
-              {mine && <p>{mine.pts > 0 ? `💰 Cash ! +${mine.pts}` : '❌ Raté…'}</p>}
+              {mine && <p>{mine.pts > 0 ? `✅ Bien trouvé ! +${mine.pts}` : '❌ Ce n\'est pas ça…'}</p>}
             </form>
           )}
-          {reveal && mine?.choice === CASH_MISS && <p className="cash-msg ko">❌ Cash raté{mine.typed ? ` : « ${mine.typed} »` : ''}</p>}
-          {reveal && mine?.choice >= 10 && mine.choice < 20 && <p className="cash-msg">💰 Cash réussi : points ×2 !</p>}
-          {reveal && !blind && theirs?.choice >= 10 && <p className="cash-msg opp">{opponent.name} a tenté le cash {theirs.choice < 20 ? '💰 et réussi !' : '… raté !'}</p>}
+          {reveal && mine?.choice === CASH_MISS && <p className="cash-msg ko">❌ Raté{mine.typed ? ` : « ${mine.typed} »` : ''}</p>}
+          {reveal && mine?.choice >= 10 && mine.choice < 20 && <p className="cash-msg">✍️ Nom trouvé : points doublés !</p>}
+          {reveal && !blind && theirs?.choice >= 10 && <p className="cash-msg opp">{opponent.name} a écrit le nom {theirs.choice < 20 ? '✍️ et trouvé !' : '… mais s\'est trompé !'}</p>}
           {(!cashable || pick === 'carre' || reveal) && <div className="options">
             {q.options.map((opt, i) => {
               const myPick = mine ? shownPick(mine.choice) : -1
@@ -421,9 +421,9 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
               return (
                 <button key={i} className={cls} onClick={(e) => answer(i, e.timeStamp)} disabled={!!mine || phase !== 'play'}
                   style={{ animationDelay: `${120 + i * 70}ms` }}>
-                  {myPick === i && <span className="mark mark-me"><Avatar seed={me.avatar} photo={me.photo} size={22} />{mine.choice >= 10 && <em className="cash-tag">💰</em>}</span>}
+                  {myPick === i && <span className="mark mark-me"><Avatar seed={me.avatar} photo={me.photo} size={22} />{mine.choice >= 10 && <em className="cash-tag">✍️</em>}</span>}
                   <span className="opt-txt">{opt}</span>
-                  {reveal && !blind && theirs && shownPick(theirs.choice) === i && <span className="mark mark-opp"><Avatar seed={opponent.avatar} photo={opponent.photo} size={22} />{theirs.choice >= 10 && <em className="cash-tag">💰</em>}</span>}
+                  {reveal && !blind && theirs && shownPick(theirs.choice) === i && <span className="mark mark-opp"><Avatar seed={opponent.avatar} photo={opponent.photo} size={22} />{theirs.choice >= 10 && <em className="cash-tag">✍️</em>}</span>}
                 </button>
               )
             })}
