@@ -2555,3 +2555,6 @@ html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e028
 .tq-pad .tq-reacts.inline { position: static; justify-content: space-between; }
 .pad-board { align-self: center; margin-top: auto; }
 .traque.game.pad .tq-quiz-wrap { top: 0; align-items: center; padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); background: #0b0620ee; }
+.tv-quit { position: fixed; left: 70px; top: 18px; z-index: 60; height: 38px; padding: 0 16px; border-radius: 19px; border: 0; font: 800 15px var(--display); color: #fff; background: #0b0626cc; box-shadow: 0 0 0 2px #ffffff30; cursor: pointer; opacity: .75; }
+.tv-quit:hover, .tv-quit:focus-visible { opacity: 1; box-shadow: 0 0 0 3px #ffd54a; }
+.tv-quit.ask { opacity: 1; background: #d8344d; box-shadow: 0 0 0 3px #ffd54a; }

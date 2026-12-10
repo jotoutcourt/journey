@@ -1698,6 +1698,17 @@ export function TraqueTV() {
     if (!on) window.speechSynthesis?.cancel()
   }
   useTvVoice(v && v.status !== 'cancelled' ? v : null, soundOn && unlocked, music)
+  // quitter depuis la télé : deux touches (pour éviter un appui par erreur sur la télécommande)
+  const [quitAsk, setQuitAsk] = useState(false)
+  useEffect(() => { if (!quitAsk) return; const id = setTimeout(() => setQuitAsk(false), 4000); return () => clearTimeout(id) }, [quitAsk])
+  const quitTv = (e) => {
+    e.stopPropagation()
+    if (!quitAsk) { setQuitAsk(true); return }
+    setQuitAsk(false)
+    tvRpc('tv_unlink', { p_code: code }).catch(() => {})
+    verRef.current = -1; setV(null)
+    music?.pause(); window.speechSynthesis?.cancel()
+  }
 
   if (!v || v.status === 'cancelled') return (
     <div className="tv-pair" onClick={unlock}>
@@ -1717,6 +1728,7 @@ export function TraqueTV() {
   return (
     <div className={`tq-skin-${skin} tv-root`} onClick={unlock}>
       <button className="tv-sound" onClick={toggleSound} aria-label={soundOn ? 'Couper le son' : 'Activer le son'}>{soundOn ? '🔊' : '🔇'}</button>
+      <button className={`tv-quit ${quitAsk ? 'ask' : ''}`} onClick={quitTv}>{quitAsk ? 'Quitter la partie sur la télé ? Touche encore' : '✕ Quitter'}</button>
       {soundOn && !unlocked && <div className="tv-unlock">🔊 Touche l'écran (ou appuie sur OK) pour activer le son et le plein écran</div>}
       {v.status === 'lobby' || v.status === 'paused'
         ? <div className="tv-pair">
