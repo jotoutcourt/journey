@@ -29,7 +29,7 @@ import { priceOf, isLockable } from './lib/shop.js'
 import { buildButin } from './lib/butin.js'
 import { ChatList, ChatThread } from './components/Chat.jsx'
 import { useGroupVoice } from './lib/groupVoice.js'
-import { FriendsScreen, FriendChallengeSheet, PickFriendSheet, PlayWhoSheet, InviteWaiting, LiveInviteBanner, FriendSent, FriendProfile, LiveBetResult } from './components/Social.jsx'
+import { AddFriendButton, FriendsScreen, FriendChallengeSheet, PickFriendSheet, PlayWhoSheet, InviteWaiting, LiveInviteBanner, FriendSent, FriendProfile, LiveBetResult } from './components/Social.jsx'
 import * as api from './lib/account.js'
 import TopicRequestSheet from './components/TopicRequest.jsx'
 import { useSocial, friendOpponent, fromPlain, logFrom } from './lib/useSocial.js'
@@ -1169,7 +1169,8 @@ export default function App() {
           // un ami : on continue la discussion dans le chat
           const pid = route.friendRematch?.player_id || route.friend?.player_id || route.opponent?.playerId || route.data?.opponent?.playerId
           const f = (social.social?.friends || []).find(x => x.player_id === pid)
-          const chatBtn = f ? <button className="btn btn-secondary wide res-chat" onClick={() => go({ name: 'chat', peer: f })}>💬 Écrire à {f.name}</button> : null
+          const chatBtn = f ? <button className="btn btn-secondary wide res-chat" onClick={() => go({ name: 'chat', peer: f })}>💬 Écrire à {f.name}</button>
+            : pid && pid !== account.playerId ? <AddFriendButton key={pid} playerId={pid} name={route.opponent?.name || route.data?.opponent?.name} onDone={() => social.refreshFriends?.()} /> : null
           const voiceBar = duelFriend && hungMatch !== route.matchId ? <div className="tq-finale-voice res-voice">
             <button className={`tq-round-btn mic ${duelVoice.mic}`} onClick={duelVoice.toggleMic} disabled={duelVoice.mic === 'asking' || duelVoice.mic === 'unsupported'} aria-label="Micro">
               {{ on: '🎙️', muted: '🔇', asking: '⏳', denied: '🚫', unsupported: '🚫' }[duelVoice.mic] || '🎙️'}</button>

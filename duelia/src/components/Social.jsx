@@ -492,3 +492,18 @@ export function FriendProfile({ friend, topics, onChallenge, onRemove, onBack, o
     </div>
   )
 }
+
+// Écran des résultats : demander en ami un adversaire inconnu (duel en direct, défi d'un joueur du classement…)
+export function AddFriendButton({ playerId, name, onDone }) {
+  const [st, setSt] = useState('idle')
+  const ask = async () => {
+    setSt('busy')
+    try { const r = await api.addFriendId(playerId); setSt(r || 'requested'); onDone?.() } catch { setSt('error') }
+  }
+  const who = name || 'ce joueur'
+  const label = {
+    idle: `👋 Demander ${who} en ami`, busy: 'Envoi…', requested: `✅ Demande envoyée à ${who}`, accepted: `🎉 ${who} et toi êtes amis !`,
+    already: `Vous êtes déjà amis`, limit: 'Trop de demandes aujourd\'hui, réessaie demain', unknown: 'Joueur introuvable', self: 'C\'est toi !', error: 'Pas de connexion, réessaie',
+  }[st] || `✅ Demande envoyée à ${who}`
+  return <button className={`btn ${st === 'idle' || st === 'error' ? 'btn-secondary' : 'btn-ghost'} wide res-chat`} disabled={st !== 'idle' && st !== 'error'} onClick={ask}>{label}</button>
+}
