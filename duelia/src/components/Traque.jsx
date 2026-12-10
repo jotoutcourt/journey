@@ -1598,23 +1598,31 @@ function Podium({ v }) {
     return () => ids.forEach(clearTimeout)
   }, [])
   if (top.length < 2) return null
-  const order = [1, 0, 2].filter(i => top[i])
+  // emplacements des pions sur l'illustration (centre du dessus de chaque marche, en fraction de l'image)
+  const SPOT = [[50, 38.5], [19.5, 49.5], [81, 53.5]]
   return (
     <div className="tq-podium" aria-label="Podium">
       <div className="confetti" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>
-      {order.map(i => {
-        const p = top[i]
-        return (
-          <div key={p.seat} className={`pd-col r${i + 1}`} style={{ '--c': SEAT_COLORS[p.seat], '--d': `${[1.15, 0.55, 0][i]}s` }}>
-            <div className="pd-fig">
+      <div className="pd-stage">
+        <img className="pd-img" src="/traque/podium.webp" alt="" draggable="false" />
+        {[2, 1, 0].filter(i => top[i]).map(i => {
+          const p = top[i]
+          return (
+            <div key={p.seat} className={`pd-fig r${i + 1}`} style={{ '--c': SEAT_COLORS[p.seat], '--d': `${[1.15, 0.55, 0][i]}s`, left: `${SPOT[i][0]}%`, top: `${SPOT[i][1]}%` }}>
               {i === 0 && <span className="pd-crown">👑</span>}
               <img src={pawnImg(p.pawn, p.seat)} alt="" draggable="false" />
             </div>
-            <b className="pd-name">{p.seat === v.me ? 'Toi' : bare(p.name)}</b>
-            <div className="pd-step"><span>{i + 1}</span><small>{i === 0 && v.winner === p.seat ? (v.map === 'epave' ? 'Tueur du Léviathan' : 'Tueur du Kraken') : `case ${p.pos}`}</small></div>
-          </div>
-        )
-      })}
+          )
+        })}
+      </div>
+      <div className="pd-names">
+        {[1, 0, 2].map(i => top[i]
+          ? <span key={i} className={`r${i + 1}`} style={{ '--c': SEAT_COLORS[top[i].seat], '--d': `${[1.15, 0.55, 0][i] + 0.3}s` }}>
+              <b>{top[i].seat === v.me ? 'Toi' : bare(top[i].name)}</b>
+              <small>{i === 0 && v.winner === top[i].seat ? (v.map === 'epave' ? 'Tueur du Léviathan' : 'Tueur du Kraken') : `case ${top[i].pos}`}</small>
+            </span>
+          : <span key={i} />)}
+      </div>
     </div>
   )
 }

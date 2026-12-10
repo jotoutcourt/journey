@@ -2442,26 +2442,23 @@ html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e028
 .tv-code b { letter-spacing: 2px; }
 .traque.game.tv .tq-quiz-foot .muted { display: none; }
 
-/* ===== Podium final ===== */
-.tq-podium { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 250px; margin: 6px 0 4px; overflow: hidden; border-radius: 16px;
-  background: radial-gradient(ellipse at 50% 100%, #ffd54a33, transparent 65%); }
+/* ===== Podium final (illustration + pions posés sur les marches) ===== */
+.tq-podium { position: relative; width: 100%; max-width: 420px; margin: 4px auto 6px; padding-top: 9%; overflow: hidden; border-radius: 16px; background: radial-gradient(ellipse at 50% 70%, #7c4dff33, transparent 70%); }
+.tq-podium .confetti { z-index: 3; }
 .tq-podium .confetti i { animation-delay: calc(2s + var(--i) * 0.06s); }
-.pd-col { display: flex; flex-direction: column; align-items: center; width: 31%; max-width: 130px; animation: pd-rise .7s cubic-bezier(.2, 1.3, .4, 1) var(--d) both; }
-.pd-fig { position: relative; width: 78%; aspect-ratio: 1; animation: pd-hop 2.4s ease-in-out calc(var(--d) + .7s) infinite; }
-.pd-fig img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c) 70%, transparent)) drop-shadow(0 8px 8px #0008); }
-.pd-col.r1 .pd-fig { width: 96%; }
-.pd-crown { position: absolute; left: 50%; top: -18%; transform: translateX(-50%) rotate(-8deg); font-size: 30px; z-index: 2; animation: pd-crown 1s ease-out calc(var(--d) + .5s) both; }
-.pd-name { font: 900 14px var(--display); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 2px 0 4px; color: #fff; }
-.pd-step { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 8px; border-radius: 12px 12px 0 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #2a1460), #1a0b3d); box-shadow: inset 0 3px 0 #ffffff40, 0 0 0 2px color-mix(in srgb, var(--c) 70%, transparent); }
-.pd-step span { font: 900 30px var(--display); color: #fff; text-shadow: 0 3px 0 #0006; line-height: 1; }
-.pd-step small { font-size: 10px; opacity: .85; padding: 2px 4px; text-align: center; }
-.pd-col.r1 .pd-step { height: 96px; background: linear-gradient(180deg, #ffd54a, #c98a00); }
-.pd-col.r1 .pd-step span { color: #5a3a00; text-shadow: 0 2px 0 #fff6; }
-.pd-col.r1 .pd-step small { color: #4a2c00; font-weight: 800; }
-.pd-col.r2 .pd-step { height: 70px; }
-.pd-col.r3 .pd-step { height: 50px; }
-@keyframes pd-rise { from { transform: translateY(110%); opacity: 0; } to { transform: none; opacity: 1; } }
+.pd-stage { position: relative; width: 100%; aspect-ratio: 900 / 590; }
+.pd-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: pv-pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.pd-fig { position: absolute; width: 27%; aspect-ratio: 1; transform: translate(-50%, -90%); z-index: 2; animation: pd-drop .7s cubic-bezier(.3, 1.5, .5, 1) var(--d) both; }
+.pd-fig.r1 { width: 33%; }
+.pd-fig img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 75%, transparent)) drop-shadow(0 6px 5px #000a);
+  animation: pd-hop 2.4s ease-in-out calc(var(--d) + .8s) infinite; }
+.pd-crown { position: absolute; left: 50%; top: -16%; transform: translateX(-50%) rotate(-8deg); font-size: clamp(22px, 6vw, 34px); z-index: 2; animation: pd-crown 1s ease-out calc(var(--d) + .6s) both; }
+.pd-names { display: grid; grid-template-columns: 34% 32% 34%; margin-top: 2px; }
+.pd-names span { display: flex; flex-direction: column; align-items: center; min-width: 0; animation: pv-pop .4s both var(--d); }
+.pd-names b { font: 900 14px var(--display); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; text-shadow: 0 0 10px var(--c); }
+.pd-names .r1 b { font-size: 16px; color: var(--gold); }
+.pd-names small { font-size: 11px; opacity: .8; }
+@keyframes pd-drop { from { transform: translate(-50%, -260%); opacity: 0; } 60% { opacity: 1; } to { transform: translate(-50%, -90%); opacity: 1; } }
 @keyframes pd-hop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-10%); } 90% { transform: translateY(-2%); } }
 @keyframes pd-crown { from { transform: translate(-50%, -120%) rotate(-30deg); opacity: 0; } to { transform: translateX(-50%) rotate(-8deg); opacity: 1; } }
 
@@ -2492,6 +2489,5 @@ html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e028
 @keyframes tv-alert { 0% { opacity: 0; transform: translate(-50%, -40px) scale(.8); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1.06); } 16% { transform: translate(-50%, 0); } 88% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes tv-shake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 /* télé : podium plus grand */
-.traque.game.tv .tq-podium { height: 230px; }
 .traque.game.tv .tq-finale { zoom: 1 !important; max-height: 94vh; width: min(100%, 620px); }
 @media (min-height: 1000px) { .traque.game.tv .tq-finale { zoom: 1.35 !important; max-height: calc(94vh / 1.35); } }
