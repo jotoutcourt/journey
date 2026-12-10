@@ -468,6 +468,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
       <PathBoard v={v} shown={shown} topicOf={topicOf} owners={owners} zoom={false} anchor={null} />
 
       {tv && <TvSide v={v} code={tv} left={left} />}
+      {tv && <TvFx v={v} />}
       {!tv && <>
       {/* HUD du haut : une colonne propre, sans chevauchement */}
       <i className="tq-veil" aria-hidden="true" />
@@ -533,7 +534,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
 
       {flash && <div className="tq-flash" key={flash.id} onClick={() => setFlash(null)}>
         <Obj k={flash.k} />
-        <p>{bare(flash.t).replace(/^\S+ /, '')}{flash.to === v.me && <b>{{ vol: 'On t\'a volé ! 😱', ancre: 'Tu passes ton prochain tour…', echange: 'Ta place a changé !' }[flash.k]}</b>}</p>
+        <p>{bare(flash.t).replace(/^\S+ /, '')}{flash.to === v.me && <b>{{ vol: 'On t\'a volé ! 😱', ancre: 'Tu passes ton prochain tour…', echange: 'Ta place a changé !', bouclier: 'Raté, il était protégé ! 😤' }[flash.k]}</b>}</p>
       </div>}
 
       {/* Moments forts au centre de l'écran */}
@@ -1164,6 +1165,7 @@ const AWARDS = [
   ['back', '🍀', 'Le poissard', n => `${n} case${n > 1 ? 's' : ''} perdue${n > 1 ? 's' : ''}`],
   ['ko', '🙈', 'La tête en l\'air', n => `${n} mauvaise${n > 1 ? 's' : ''} réponse${n > 1 ? 's' : ''}`],
   ['eaten', '🍽️', 'Le casse-croûte du requin', () => 'dévoré tout cru'],
+  ['shield', '🛡️', 'L\'intouchable', n => `${n} échange${n > 1 ? 's' : ''} bloqué${n > 1 ? 's' : ''}`],
 ]
 function Recap({ v }) {
   const ps = v.players.filter(p => p.status !== 'declined')
@@ -1385,6 +1387,7 @@ function Finale({ v, onExit, voice, onHangUp }) {
       {v.winner == null
         ? <><h2>🦈 Le Kraken a gagné…</h2><p>Tout le monde a été dévoré. Le trésor de <b>{v.treasure} lingots</b> reste au fond de l'océan.</p></>
         : <><img className="tq-victory" src={sk('/traque/titre-victoire.webp')} alt="Victoire !" /><h2>🏆 {v.map === 'epave' ? (v.winner === v.me ? 'Tu as vaincu le Léviathan !' : `${w?.name} a vaincu le Léviathan !`) : v.winner === v.me ? 'Tu as tué le Kraken !' : `${w?.name} a tué le Kraken !`}</h2><p>Trésor volé : <b>{v.treasure} lingots</b></p></>}
+      <Podium v={v} />
       <ul>
         {[...v.players].filter(p => p.status !== 'declined').sort((a, b) => (b.seat === v.winner) - (a.seat === v.winner) || b.pos - a.pos).map(p => (
           <li key={p.seat} style={{ '--c': SEAT_COLORS[p.seat] }}><b>{p.name}</b><span>{p.bot ? '—' : `+${p.reward} lingots`}</span></li>
@@ -1453,16 +1456,19 @@ function TvSide({ v, code, left }) {
     : v.phase === 'quiz' ? ['❓ Question !', 'Répondez sur vos téléphones']
     : v.phase === 'shop' ? [`🛒 ${name(turnP)} fait ses courses`, '']
     : [`Au tour de ${name(turnP)}`, bare((v.log || []).slice(-1)[0]?.t)]
-  const players = v.players.filter(p => p.status !== 'declined')
+  const players = v.players.filter(p => p.status !== 'declined').sort((a, b) => b.pos - a.pos || a.seat - b.seat)
+  const end = Math.max(1, (v.board?.length || 84) - 1)
   return (
     <aside className="tv-side">
       <div className="tv-brand"><img src="/mascotte/pirate.webp" alt="" /><span><b>La Chasse au Kraken</b><small>Tour {v.round}</small></span></div>
       <div className="tv-turn" style={{ '--c': SEAT_COLORS[v.turn] }}><b>{title}</b>{sub && <small>{sub}</small>}</div>
       <div className="tv-treasure"><img src={sk('/traque/ico/case-chest.webp')} alt="" /><span><small>Trésor du Kraken</small><b>{v.treasure} lingots</b></span></div>
       <ul className="tv-players">
-        {players.map(p => (
-          <li key={p.seat} style={{ '--c': SEAT_COLORS[p.seat] }} className={`${p.seat === v.turn ? 'turn' : ''} ${p.status === 'left' ? 'gone' : ''}`}>
+        {players.map((p, i) => (
+          <li key={p.seat} style={{ '--c': SEAT_COLORS[p.seat], '--k': `${Math.min(100, (p.pos / end) * 100)}%` }} className={`${p.seat === v.turn ? 'turn' : ''} ${p.status === 'left' ? 'gone' : ''}`}>
+            <em className="tv-rank">{['🥇', '🥈', '🥉'][i] || i + 1}</em>
             <img src={pawnImg(p.pawn, p.seat)} alt="" />
+            <i className="tv-prog" aria-hidden="true" />
             {(v.reacts || []).filter(r => r.seat === p.seat).map(r => <span key={r.id} className="tq-react hud">{r.e}</span>)}
             <span><b>{name(p)}</b><small><Pearl /> {p.pearls} · case {p.pos}{p.items?.length ? ` · 🎒 ${p.items.length}` : ''}{p.skip ? ' · ⚓' : ''}{p.bubble ? ' · 🫧' : ''}{p.ghost ? ' · 👻' : ''}</small></span>
           </li>
@@ -1519,10 +1525,36 @@ export function TraqueTV() {
     document.addEventListener('visibilitychange', vis)
     return () => { document.removeEventListener('visibilitychange', vis); lock?.release?.().catch(() => {}) }
   }, [])
-  const fs = () => { try { document.documentElement.requestFullscreen?.() } catch { /* facultatif */ } }
+  const fs = () => { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.() } catch { /* facultatif */ } }
+  // son de la télé : musique du plateau + voix (le navigateur exige souvent un premier clic)
+  const [soundOn, setSoundOn] = useState(() => { try { return localStorage.getItem('kraken:tv-sound') !== 'off' } catch { return true } })
+  const [unlocked, setUnlocked] = useState(false)
+  const music = useMemo(() => { try { const a = new Audio('/musique/kraken-plateau.mp3'); a.loop = true; a.volume = 0.22; return a } catch { return null } }, [])
+  const playing = !!v && v.status !== 'cancelled'
+  useEffect(() => {
+    if (!music) return
+    if (soundOn && playing) music.play().then(() => setUnlocked(true)).catch(() => setUnlocked(false))
+    else music.pause()
+  }, [soundOn, playing, music])
+  useEffect(() => () => { music?.pause(); window.speechSynthesis?.cancel() }, [music])
+  const unlock = () => {
+    fs()
+    if (!soundOn) return
+    try { window.speechSynthesis?.speak(new SpeechSynthesisUtterance(' ')) } catch { /* voix indisponible */ }
+    try { sfx.tap?.() } catch { /* son facultatif */ }
+    if (music && playing) music.play().then(() => setUnlocked(true)).catch(() => {})
+    else setUnlocked(true)
+  }
+  const toggleSound = (e) => {
+    e.stopPropagation()
+    const on = !soundOn
+    setSoundOn(on); try { localStorage.setItem('kraken:tv-sound', on ? 'on' : 'off') } catch { /* stockage indisponible */ }
+    if (!on) window.speechSynthesis?.cancel()
+  }
+  useTvVoice(v && v.status !== 'cancelled' ? v : null, soundOn && unlocked, music)
 
   if (!v || v.status === 'cancelled') return (
-    <div className="tv-pair" onClick={fs}>
+    <div className="tv-pair" onClick={unlock}>
       <img className="tv-pair-logo" src="/icon-512.png" alt="" />
       <h1>La Chasse au Kraken sur la télé</h1>
       {code ? <>
@@ -1531,13 +1563,15 @@ export function TraqueTV() {
         <p className="muted">{v?.status === 'cancelled' ? 'La partie a été annulée. Reliez une nouvelle partie avec le même code.' : 'Le plateau s\'affichera ici, chacun joue sur son téléphone.'}</p>
       </> : <div className="spinner" />}
       {err && <p className="muted">{err}</p>}
-      <small className="tv-pair-hint">Astuce : touche l'écran pour passer en plein écran</small>
+      <small className="tv-pair-hint">Astuce : touche l'écran pour passer en plein écran et activer le son 🔊</small>
     </div>
   )
   const skin = applySkin(v.map)
   const players = v.players.filter(p => p.status !== 'declined')
   return (
-    <div className={`tq-skin-${skin} tv-root`} onDoubleClick={fs}>
+    <div className={`tq-skin-${skin} tv-root`} onClick={unlock}>
+      <button className="tv-sound" onClick={toggleSound} aria-label={soundOn ? 'Couper le son' : 'Activer le son'}>{soundOn ? '🔊' : '🔇'}</button>
+      {soundOn && !unlocked && <div className="tv-unlock">🔊 Touche l'écran (ou appuie sur OK) pour activer le son et le plein écran</div>}
       {v.status === 'lobby' || v.status === 'paused'
         ? <div className="tv-pair">
             <h1>{v.status === 'paused' ? '⏸️ Partie en pause' : '🐙 La Chasse au Kraken'}</h1>
@@ -1553,4 +1587,118 @@ export function TraqueTV() {
             vc={{ voice: { speaking: {}, peerMic: {}, mic: 'off' }, peers: [], hungUp: true, onHangUp: () => {} }} />}
     </div>
   )
+}
+
+// Podium final : les 3 premiers montent sur les marches (3e, puis 2e, puis le vainqueur), pluie de confettis
+function Podium({ v }) {
+  const ranked = [...v.players].filter(p => p.status !== 'declined').sort((a, b) => (b.seat === v.winner) - (a.seat === v.winner) || b.pos - a.pos)
+  const top = ranked.slice(0, 3)
+  useEffect(() => {
+    const ids = [700, 1300, 1950].map((ms, i) => setTimeout(() => { try { (i === 2 ? sfx.win : sfx.tap)?.() } catch { /* son facultatif */ } }, ms))
+    return () => ids.forEach(clearTimeout)
+  }, [])
+  if (top.length < 2) return null
+  const order = [1, 0, 2].filter(i => top[i])
+  return (
+    <div className="tq-podium" aria-label="Podium">
+      <div className="confetti" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>
+      {order.map(i => {
+        const p = top[i]
+        return (
+          <div key={p.seat} className={`pd-col r${i + 1}`} style={{ '--c': SEAT_COLORS[p.seat], '--d': `${[1.15, 0.55, 0][i]}s` }}>
+            <div className="pd-fig">
+              {i === 0 && <span className="pd-crown">👑</span>}
+              <img src={pawnImg(p.pawn, p.seat)} alt="" draggable="false" />
+            </div>
+            <b className="pd-name">{p.seat === v.me ? 'Toi' : bare(p.name)}</b>
+            <div className="pd-step"><span>{i + 1}</span><small>{i === 0 && v.winner === p.seat ? (v.map === 'epave' ? 'Tueur du Léviathan' : 'Tueur du Kraken') : `case ${p.pos}`}</small></div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// Spectacle sur la télé : grande annonce du joueur dont c'est le tour, alerte quand quelqu'un approche du Kraken
+function TvFx({ v }) {
+  const [splash, setSplash] = useState(null)
+  const [alert, setAlert] = useState(null)
+  const turnKey = v.phase === 'roll' ? `${v.round}-${v.turn}` : null
+  const seenTurn = useRef(null)
+  useEffect(() => {
+    if (!turnKey || seenTurn.current === turnKey) return
+    seenTurn.current = turnKey
+    const p = v.players.find(x => x.seat === v.turn)
+    if (!p) return
+    setTimeout(() => setSplash({ p, k: turnKey }), 0)
+    const id = setTimeout(() => setSplash(s => (s?.k === turnKey ? null : s)), 2300)
+    return () => clearTimeout(id)
+  }, [turnKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const end = Math.max(1, (v.board?.length || 84) - 1)
+  const lead = [...v.players].filter(p => ['joined', 'bot', 'left'].includes(p.status) && !p.ghost).sort((a, b) => b.pos - a.pos)[0]
+  const left = lead ? end - lead.pos : 99
+  const danger = v.status === 'playing' && left <= 8 ? (9 - left) / 9 : 0
+  const seenLead = useRef(null)
+  useEffect(() => {
+    if (!lead || !danger || v.phase !== 'roll') return
+    const k = `${lead.seat}-${lead.pos}`
+    if (seenLead.current === k) return
+    seenLead.current = k
+    setTimeout(() => setAlert({ k, t: left <= 1 ? `${bare(lead.name)} est aux portes de l'antre !` : `${bare(lead.name)} n'est plus qu'à ${left} cases du Kraken !` }), 2300)
+    try { setTimeout(() => sfx.thunder?.(), 2300) } catch { /* son facultatif */ }
+    const id = setTimeout(() => setAlert(a => (a?.k === k ? null : a)), 6600)
+    return () => clearTimeout(id)
+  }, [lead?.seat, lead?.pos, v.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (v.phase === 'done' || v.status === 'done') return null
+  return <>
+    {danger > 0 && <i className="tv-danger" style={{ '--k': danger }} aria-hidden="true" />}
+    {splash && <div className="tv-splash" key={splash.k} style={{ '--c': SEAT_COLORS[splash.p.seat] }}>
+      <img src={pawnImg(splash.p.pawn, splash.p.seat)} alt="" />
+      <b>Au tour de {bare(splash.p.name)} !</b>
+    </div>}
+    {alert && <div className="tv-alert" key={alert.k}><span>⚠️</span><b>{alert.t}</b></div>}
+  </>
+}
+
+// Voix de la télé : annonce le tour, lit les questions, la bonne réponse et les coups du sort
+const unemoji = (t) => (t || '').replace(/\[photo:[^\]]*\]/g, '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/ \((facile|moyen|expert)\)/g, '').replace(/\s+/g, ' ').trim()
+function tvSay(text, music) {
+  const t = unemoji(text)
+  const synth = window.speechSynthesis
+  if (!t || !synth || typeof SpeechSynthesisUtterance === 'undefined') return
+  if (synth.pending) synth.cancel()
+  const u = new SpeechSynthesisUtterance(t)
+  u.lang = 'fr-FR'; u.rate = 1.05; u.pitch = 1
+  const voice = synth.getVoices().find(x => /^fr(-|_)FR/i.test(x.lang)) || synth.getVoices().find(x => /^fr/i.test(x.lang))
+  if (voice) u.voice = voice
+  if (music) { u.onstart = () => { music.volume = 0.08 }; u.onend = () => { music.volume = 0.22 } }
+  synth.speak(u)
+}
+function useTvVoice(v, on, music) {
+  const seen = useRef({})
+  useEffect(() => {
+    if (!v || !on) return
+    const d = v.data || {}
+    const S = seen.current
+    const name = (seat) => bare(v.players.find(p => p.seat === seat)?.name) || 'quelqu\'un'
+    // au premier passage on note seulement l'état en cours (pas de vieille annonce en rafale), sauf le tour
+    const dry = !S.boot
+    S.boot = true
+    const once = (k, val, fn) => { if (S[k] !== val) { S[k] = val; if (!dry || k === 'turn') fn() } }
+    const topic = (id) => v.topics?.[id]?.name || ''
+    if (v.status === 'done' || v.phase === 'done') once('done', v.id, () => tvSay(v.winner == null ? 'Le Kraken a gagné… tout l\'équipage a été dévoré !' : `${name(v.winner)} a ${v.map === 'epave' ? 'vaincu le Léviathan' : 'tué le Kraken'} ! Bravo !`, music))
+    else if (v.phase === 'roll') once('turn', `${v.round}-${v.turn}`, () => tvSay(`Au tour de ${name(v.turn)} !`, music))
+    else if (v.phase === 'intro') once('intro', `${v.version}-${d.kind}-${(d.seats || []).join()}`, () => {
+      const who = (d.seats || []).map(name)
+      tvSay(d.kind === 'duel' ? `Duel ! ${who.join(' contre ')}. Thème : ${topic(d.topic)}.`
+        : d.kind === 'truce' ? 'Trêve ! Tout le monde répond ensemble pour remplir le trésor.'
+        : d.kind === 'boarding' ? 'À l\'abordage ! Défendez le trésor !'
+        : d.kind === 'final' ? `Combat final ! ${who[0]} affronte ${d.ctx?.boss === 'leviathan' ? 'le Léviathan' : 'le Kraken'} !`
+        : `Question pour ${who[0]}. Thème : ${topic(d.topic)}.`, music)
+    })
+    else if (v.phase === 'quiz' && !d.reveal) once('q', `${d.topic}-${d.idx}-${d.q}`, () => tvSay(d.q, music))
+    else if (v.phase === 'quiz' && d.reveal && d.c != null) once('r', `${d.topic}-${d.idx}-${d.q}`, () => tvSay(`La bonne réponse : ${d.o?.[d.c]}.`, music))
+    else if (v.phase === 'event' && d.text && !d.fx?.order) once('ev', d.text, () => tvSay(d.text, music))
+    if (d.flash?.id) once('flash', d.flash.id, () => tvSay(d.flash.t, music))
+  }, [v, on]) // eslint-disable-line react-hooks/exhaustive-deps
 }

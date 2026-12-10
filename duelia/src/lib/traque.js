@@ -17,9 +17,10 @@ export const ITEMS = {
   vol: { icon: '🦝', name: 'Vol', desc: 'Prends 5 perles à un adversaire', target: true },
   echange: { icon: '🔄', name: 'Échange', desc: 'Échange ta place avec un adversaire', target: true },
   harpon: { icon: '🔱', name: 'Harpon', desc: 'Repousse le requin une fois, tout seul (+3 perles)', target: false, passive: true },
+  bouclier: { icon: '🛡️', name: 'Bouclier de nacre', desc: 'Bloque tout seul le prochain échange de place lancé contre toi', target: false, passive: true },
   cle: { icon: '🗝️', name: 'Clé', desc: 'Ouvre une cale verrouillée, toute seule (10 perles ou un objet rare)', target: false, passive: true },
 }
-export const ITEM_COST = { double: 6, ancre: 5, joker: 4, vol: 5, echange: 8, harpon: 7, cle: 5 }
+export const ITEM_COST = { double: 6, ancre: 5, joker: 4, vol: 5, echange: 8, harpon: 7, cle: 5, bouclier: 4 }
 export const CELL_ICON = { shop: '🏪', start: '⚓', truce: '🤝', chest: '💰', current: '🌊', tentacle: '🐙', shortcut: '🚪', lair: '💀', crab: '🦀', bubble: '🫧', puffer: '🐡', whirl: '🌀', cursed: '🎁', shark: '🦈', cannon: '💣', hatch: '🪜', hold: '🔒', crew: '👻', leak: '💧', cargo: '📦', grapple: '🪝', rum: '🍺', anchor: '⚓', mutiny: '🔄', siren: '🧜', lantern: '🐟' }
 export const CELL_LABEL = {
   shop: 'Boutique : on s\'y arrête en passant pour acheter des objets', start: 'Départ', general: 'Question', spec: 'Spécialité', truce: 'Trêve : défi commun pour remplir le trésor', chest: 'Coffre : des perles',
