@@ -234,7 +234,7 @@ export function TopicPage({ st, topic, go, toggleFollow, shareTopic, deleteTopic
             <b>{champ.isMe ? 'C\'est toi !' : `${champ.flag} ${champ.name}`}</b>
             <small><TierIcon rating={champ.xp} /> {tierOf(champ.xp).name} · cote {fmt(champ.xp)}</small>
           </div>
-          {!champ.isMe && champFriend && onChallengeFriend && <button className="btn btn-small btn-gold" onClick={() => onChallengeFriend(champFriend)}>Défier</button>}
+          {!champ.isMe && (champFriend || champ.playerId) && onChallengeFriend && <button className="btn btn-small btn-gold" onClick={() => onChallengeFriend(champFriend || asTarget(champ))}>Défier</button>}
         </div>
       )}
 
@@ -256,6 +256,9 @@ export function TopicPage({ st, topic, go, toggleFollow, shareTopic, deleteTopic
 }
 
 /* ---------------- Classement ---------------- */
+// Un joueur du classement (pas forcément ami) vu comme cible de défi
+const asTarget = (r) => ({ player_id: r.playerId, name: r.name, avatar: r.avatar, photo: r.photo, flag: r.flag })
+
 export function Ranking({ st, topic, go, friends = [], onChallenge }) {
   const stats = st.topicStats[topic.id] || { xp: 0 }
   const [kind, setKind] = useState('week')
@@ -271,7 +274,8 @@ export function Ranking({ st, topic, go, friends = [], onChallenge }) {
   useEffect(() => {
     document.querySelector('.rank-row.me')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [kind])
-  const challenge = (r) => { const f = friendOf(r); return f && onChallenge ? <button className="btn btn-small btn-secondary" onClick={() => onChallenge(f)}>Défier</button> : null }
+  // tout joueur classé peut être défié, ami ou non
+  const challenge = (r) => { if (r.isMe || !onChallenge) return null; const f = friendOf(r) || (r.playerId ? asTarget(r) : null); return f ? <button className="btn btn-small btn-secondary" onClick={() => onChallenge(f)}>Défier</button> : null }
   return (
     <div className="screen ranking-screen" style={{ '--c': topic.color }}>
       <header className="top">
@@ -296,6 +300,7 @@ export function Ranking({ st, topic, go, friends = [], onChallenge }) {
               <Avatar seed={r.avatar} photo={r.photo} size={r.rank === 1 ? 64 : 52} ring={r.rank === 1 ? 'var(--gold)' : r.rank === 2 ? '#d7dcef' : '#e3a06b'} />
               <b className="ellipsis">{r.isMe ? 'Toi' : r.name}</b>
               <small>{unit(r)}</small>
+              {!r.isMe && challenge(r) && <span className="pod-defy">{challenge(r)}</span>}
               <div className="pod-step">{r.rank}</div>
             </div>
           ))}

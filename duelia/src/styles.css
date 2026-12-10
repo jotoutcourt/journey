@@ -1185,3 +1185,4 @@ img { -webkit-user-drag: none; }
 .cn-txt small { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cn-go { padding: 8px 14px; border-radius: 12px; background: var(--gold); color: #2a1600; font-weight: 800; }
 .cn-close { width: 40px; border: 0; background: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+.pod-defy .btn-small { height: 26px; padding: 0 10px; font-size: 12px; margin-top: 2px; }
