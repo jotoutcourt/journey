@@ -14,7 +14,7 @@ begin
 end $$;
 
 create or replace function public.tv_view(p_code text) returns json language plpgsql security definer set search_path = public as $$
-declare t traque_tv; g traque_games; nxt uuid;
+declare t traque_tv; g traque_games; nxt uuid; v jsonb;
 begin
   select * into t from traque_tv where code = upper(p_code);
   if not found then return json_build_object('missing', true); end if;
@@ -33,7 +33,13 @@ begin
   if t.game_id is null then return json_build_object('waiting', true); end if;
   perform tq_pause_expire(t.game_id);
   perform traque_tick(t.game_id);
-  return traque_view(t.game_id, null);
+  v := traque_view(t.game_id, null)::jsonb;
+  -- au salon, la version ne bouge pas quand quelqu'un est invité, arrive ou choisit son pion :
+  -- on fabrique une version à partir des joueurs pour que la télé se rafraîchisse
+  if v ->> 'status' in ('lobby', 'paused') then
+    v := jsonb_set(v, '{version}', to_jsonb(1000000 + abs(hashtext(coalesce(v -> 'players', '[]'::jsonb)::text || (v ->> 'version')))));
+  end if;
+  return v::json;
 end $$;
 
 revoke all on function public.tv_link(text, uuid), public.tv_view(text) from public;
