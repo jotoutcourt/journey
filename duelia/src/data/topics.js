@@ -63,6 +63,7 @@ import x_celine from './extra/celine-dion.js'
 import x_ff from './extra/films-francais.js'
 import x_brid from './extra/bridgerton.js'
 import x_jul from './extra/jul.js'
+import x_qpoke from './extra/qui-pokemon.js'
 import x_dessins_animes from './extra/dessins-animes.js'
 import x_c_series_cultes from './extra/c-series-cultes.js'
 import x_c_espace from './extra/c-espace.js'
@@ -150,6 +151,7 @@ const EXTRA = {
   'films-francais': x_ff,
   'bridgerton': x_brid,
   jul: x_jul,
+  'qui-pokemon': x_qpoke,
   'secret-story': x_secret,
   'dessins-animes': x_dessins_animes,
   'c-series-cultes': x_c_series_cultes,
@@ -429,6 +431,7 @@ export const OFFICIAL_TOPICS = [
   T('koh-lanta', 'Koh-Lanta', '🏝️', '#e8a33a', 'Cinéma & TV', 'Totems, poteaux et sentences irrévocables', 0, []),
   T('game-of-thrones', 'Game of Thrones', '🐉', '#7a1f1f', 'Cinéma & TV', 'L\'hiver vient : maisons, dragons et Trône de Fer', 0, []),
   T('jeux-jouets', 'Jeux & jouets', '🎲', '#2f9e8f', 'Culture', 'Monopoly, LEGO, échecs, tarot et jeux de cour', 0, []),
+  T('qui-pokemon', 'Qui est ce Pokémon ?', '⚡', '#f5b700', 'Jeux vidéo', 'Sprite ou silhouette : reconnais le Pokémon !', 0, []),
   T('jul', 'Jul', '✌️', '#1e88e5', 'Musique', 'Team JuL : de Saint-Pierre au Stade de France, mercé !', 0, []),
   T('bridgerton', 'Bridgerton', '💐', '#8fb8e8', 'Cinéma & TV', 'Bals, scandales et Lady Whistledown : la saison commence', 0, []),
   T('films-francais', 'Films français', '🇫🇷', '#3f51b5', 'Cinéma & TV', 'Des Ch\'tis à la Palme d\'or, de Louis de Funès à Omar Sy', 0, []),
