@@ -1,9 +1,9 @@
 // Appliquer la réponse d'un ami à un défi par lien, qu'elle arrive par un lien (#r=…)
 // ou automatiquement par le serveur. Fonction pure : renvoie le nouvel état et les données de résultat.
 import { settleDuel } from './rewards.js'
-import { pointsFor, TIME } from './duel.js'
+import { answerPts, okChoice, TIME } from './duel.js'
 
-const toLog = (answers, qs) => answers.map((a, i) => ({ ...a, pts: a.choice === qs[i].correct ? pointsFor(a.t, i === qs.length - 1 ? 2 : 1) : 0 }))
+const toLog = (answers, qs) => answers.map((a, i) => ({ ...a, pts: answerPts(a, qs[i].correct, i === qs.length - 1 ? 2 : 1) }))
 
 export const PSEUDO_TOPIC = { id: 'lien', name: 'Défi par lien', icon: '🔗', color: '#7c5cff', category: 'Culture', questions: [] }
 
@@ -11,7 +11,7 @@ export const PSEUDO_TOPIC = { id: 'lien', name: 'Défi par lien', icon: '🔗', 
 export function rowToReply(row, rec) {
   if (!rec || !Array.isArray(row.answers) || row.answers.length !== rec.questions.length) return null
   const answers = row.answers.map(a => {
-    const choice = Number.isInteger(a?.[0]) && a[0] >= -1 && a[0] <= 3 ? a[0] : -1
+    const choice = okChoice(a?.[0]) ? a[0] : -1
     const t = Number.isFinite(a?.[1]) ? Math.max(0, Math.min(TIME, a[1])) : TIME
     return { choice, t: choice === -1 ? TIME : t }
   })

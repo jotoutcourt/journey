@@ -1,7 +1,7 @@
 // État « social » venu du serveur : code ami, amis et présence, défis entre amis, invitations en direct.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './account.js'
-import { pointsFor, TIME } from './duel.js'
+import { answerPts, TIME } from './duel.js'
 
 export function useSocial(online) {
   const [code, setCode] = useState(null)
@@ -69,6 +69,6 @@ export const fromPlain = (list, n) => Array.from({ length: n }, (_, i) => {
 
 // Journal d'un duel (pour l'écran de résultat) à partir des deux séries de réponses
 export function logFrom(questions, mine, theirs) {
-  const pts = (a, i) => (a.choice === questions[i].correct ? pointsFor(a.t, i === questions.length - 1 ? 2 : 1) : 0)
+  const pts = (a, i) => answerPts(a, questions[i].correct, i === questions.length - 1 ? 2 : 1)
   return { me: mine.map((a, i) => ({ ...a, pts: pts(a, i) })), opp: theirs.map((a, i) => ({ ...a, pts: pts(a, i) })) }
 }

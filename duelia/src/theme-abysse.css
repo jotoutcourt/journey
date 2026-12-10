@@ -2491,3 +2491,28 @@ html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e028
 /* télé : podium plus grand */
 .traque.game.tv .tq-finale { zoom: 1 !important; max-height: 94vh; width: min(100%, 620px); }
 @media (min-height: 1000px) { .traque.game.tv .tq-finale { zoom: 1.35 !important; max-height: calc(94vh / 1.35); } }
+
+/* ===== Cash ou carré (Qui est ce Pokémon ?) ===== */
+.duel .cash-ask { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding-bottom: 18vh; }
+.cash-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 8px; border: 0; border-radius: 20px; cursor: pointer; animation: pop .35s both; }
+.cash-btn b { font: 900 22px var(--display); }
+.cash-btn small { font-size: 12.5px; font-weight: 700; opacity: .85; }
+.cash-btn.cash { background: linear-gradient(180deg, #ffd54a, #f0a800); color: #4a2c00; box-shadow: 0 5px 0 #a86f00, 0 0 24px #ffc94066; }
+.cash-btn.carre { background: #f5efff; color: #22124a; box-shadow: 0 5px 0 #cbb6f2; animation-delay: .07s; }
+.cash-btn:active { transform: translateY(3px); }
+.cash-timer { position: absolute; left: 0; right: 0; top: -12px; height: 5px; border-radius: 4px; background: #ffd54a; transform-origin: left; animation: cash-timer 3s linear both; }
+@keyframes cash-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.duel .cash-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: auto; padding-bottom: 18vh; }
+.cash-form input { min-width: 0; font: 800 20px var(--display); padding: 14px 16px; border-radius: 18px; border: 3px solid #ffd54a; background: #fffdf3; color: #22124a; outline: none; }
+.cash-form button { font: 900 18px var(--display); padding: 0 20px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #ffd54a, #f0a800); color: #4a2c00; box-shadow: 0 4px 0 #a86f00; }
+.cash-form button:disabled { opacity: .5; }
+.cash-form p { grid-column: 1 / -1; margin: 0; text-align: center; font: 900 20px var(--display); }
+.cash-form.ok input { border-color: #3ddc84; background: #eafff2; }
+.cash-form.ok p { color: #6ee7a8; }
+.cash-form.ko input { border-color: #ff5d73; background: #fff0f2; }
+.cash-form.ko p { color: #ff8c9b; }
+.cash-msg { text-align: center; color: var(--gold); font-weight: 800; margin: 10px 0 0; }
+.cash-msg.opp { color: #e9dcff; font-weight: 700; margin-top: 4px; }
+.cash-tag { position: absolute; right: -8px; bottom: -6px; font-style: normal; font-size: 13px; }
+.cash-msg { margin: -14px 0 10px !important; }
+.cash-msg.ko { color: #ff8c9b; }

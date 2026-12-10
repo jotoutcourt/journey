@@ -1,7 +1,7 @@
 // Défi par lien, sans serveur : toutes les informations voyagent dans l'adresse.
 // #d=… : un défi (les 7 questions + les réponses et temps du challenger, score caché)
 // #r=… : la réponse de l'ami (ses réponses et son score) pour que le challenger voie le résultat
-import { TIME, pointsFor } from './duel.js'
+import { TIME, answerPts, okChoice } from './duel.js'
 import { putShortLink, getShortLink } from './server.js'
 
 const PUBLIC_URL = 'https://duelia.vercel.app/'
@@ -32,7 +32,7 @@ const int = (v, lo, hi) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.
 
 // Score d'une série de réponses (dernière question ×2), comme dans un duel
 export function scoreOf(questions, answers) {
-  return answers.reduce((s, a, i) => s + (a && a.choice === questions[i].correct ? pointsFor(a.t, i === questions.length - 1 ? 2 : 1) : 0), 0)
+  return answers.reduce((s, a, i) => s + answerPts(a, questions[i].correct, i === questions.length - 1 ? 2 : 1), 0)
 }
 
 // ---- Défi ----
@@ -63,7 +63,7 @@ function readAnswers(raw, n) {
   if (!Array.isArray(raw) || raw.length !== n) return null
   const as = raw.map(r => {
     if (!Array.isArray(r)) return null
-    const choice = int(r[0], -1, 3), t = int(r[1], 0, TIME)
+    const choice = okChoice(r[0]) ? r[0] : null, t = int(r[1], 0, TIME)
     return choice == null || t == null ? null : { choice, t: choice === -1 ? TIME : t }
   })
   return as.every(Boolean) ? as : null

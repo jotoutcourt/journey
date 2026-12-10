@@ -22,5 +22,12 @@ export function buildQuestions(topic, seen = []) {
   })
 }
 
+// Réponse « cash » (on tape le nom au lieu de voir les 4 propositions) : 10 + bonne réponse si juste, 20 si raté.
+// Un cash juste rapporte le double des points.
+export const CASH_MISS = 20
+export const okChoice = (c) => Number.isInteger(c) && (c >= -1 && c <= 3 || (c >= 10 && c <= 13) || c === CASH_MISS)
+export const shownPick = (c) => (c >= 10 && c < 20 ? c - 10 : c >= 0 && c <= 3 ? c : -1) // case à marquer à l'écran
+export const answerPts = (a, correct, mult) => (a && a.choice >= 0 && a.choice < 20 && a.choice % 10 === correct ? pointsFor(a.t, mult) * (a.choice >= 10 ? 2 : 1) : 0)
+
 // 20 points à la volée, puis 2 de moins par seconde écoulée. Dernière question : x2.
 export const pointsFor = (t, mult) => Math.max(2, Math.ceil((TIME - t) / 1000) * 2) * mult

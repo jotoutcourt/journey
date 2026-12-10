@@ -84,5 +84,9 @@ export function botAnswer(bot, question, time) {
   const base = 6200 - bot.skill * 4600
   let t = clamp(base + (Math.random() - 0.4) * 3200, 800, time - 300)
   if (Math.random() < 0.04) t = Infinity // il arrive qu'on sèche
+  // « Qui est ce Pokémon ? » : les meilleurs tentent parfois le cash (taper le nom), plus lent mais points doublés
+  if (/\[photo:\/pokemon\//.test(question.q || '') && Number.isFinite(t) && Math.random() < bot.skill * 0.45) {
+    return { choice: correct || Math.random() < 0.5 ? 10 + question.correct : 20, t: clamp(t + 1800 + Math.random() * 1500, 2500, time - 300) }
+  }
   return { choice, t }
 }

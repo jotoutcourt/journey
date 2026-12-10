@@ -3,7 +3,7 @@
 import { seeded, pick, shuffle } from './rng.js'
 import { getCommunity, leaderboard, botAnswer } from './bots.js'
 import { myPeriodScore } from './periods.js'
-import { buildQuestions, TIME, pointsFor } from './duel.js'
+import { buildQuestions, TIME, answerPts } from './duel.js'
 import { meEntry } from './profile.js'
 import { settleDuel } from './rewards.js'
 import { LINK_TTL } from './linkduel.js'
@@ -39,7 +39,7 @@ function botPlay(bot, questions) {
     const plan = botAnswer(bot, q, TIME)
     return Number.isFinite(plan.t) ? { choice: plan.choice, t: plan.t } : { choice: -1, t: TIME }
   })
-  const score = answers.reduce((s, a, i) => s + (a.choice === questions[i].correct ? pointsFor(a.t, i === questions.length - 1 ? 2 : 1) : 0), 0)
+  const score = answers.reduce((s, a, i) => s + answerPts(a, questions[i].correct, i === questions.length - 1 ? 2 : 1), 0)
   return { answers, score }
 }
 
@@ -108,7 +108,7 @@ export function tickChallenges(st, topics, now = Date.now()) {
     if (c.dir === 'in' && c.status === 'waiting' && now >= c.oppPlayAt) {
       changed = true
       const { answers, score } = botPlay(c.opponent, c.questions)
-      const log = { me: c.myLog, opp: answers.map((a, i) => ({ ...a, pts: a.choice === c.questions[i].correct ? pointsFor(a.t, i === c.questions.length - 1 ? 2 : 1) : 0 })) }
+      const log = { me: c.myLog, opp: answers.map((a, i) => ({ ...a, pts: answerPts(a, c.questions[i].correct, i === c.questions.length - 1 ? 2 : 1) })) }
       const settled = settleDuel(state, { topic, opponent: c.opponent, myScore: c.myScore, oppScore: score, log, questions: c.questions, ranks: c.ranks, now })
       state = settled.state
       const verdict = c.myScore > score ? 'Tu as gagné' : c.myScore < score ? 'Tu as perdu' : 'Égalité'

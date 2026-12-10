@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import QuestionText from './QuestionText.jsx'
 import Avatar from './Avatar.jsx'
 import TopicIcon from './TopicIcon.jsx'
@@ -8,7 +9,8 @@ import ConfirmButton from './ConfirmButton.jsx'
 import { botAnswer } from '../lib/bots.js'
 import { levelInfo } from '../lib/levels.js'
 import { topicTitle } from '../lib/titles.js'
-import { TIME, pointsFor } from '../lib/duel.js'
+import { TIME, answerPts, shownPick, CASH_MISS } from '../lib/duel.js'
+import { cashMatch } from '../lib/cash.js'
 import { sfx } from '../lib/sound.js'
 import { DuelChat } from './Chat.jsx'
 import { intro as introMusic, thinking } from '../lib/music.js'
@@ -49,6 +51,10 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
   const [oppPop, setOppPop] = useState(null)
   const startRef = useRef(0)
   const [log, setLog] = useState({ me: [], opp: [] })
+  // « Qui est ce Pokémon ? » : 3 s pour choisir entre le cash (taper le nom, points x2) et les 4 propositions
+  const [pick, setPick] = useState('carre')
+  const [typed, setTyped] = useState('')
+  const cashRef = useRef(null)
 
   const rounds = questions.length
   // Photos (thème « Quel est cet animal ? ») : on les charge toutes dès le début du duel
@@ -56,6 +62,7 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
     for (const x of questions) { const m = /\[photo:([^\]]+)\]/.exec(x.q || ''); if (m) { new Image().src = m[1]; const h = /^(\/pokemon\/[a-z0-9-]+?)-(ombre|zoom|flou|pix)\.webp$/.exec(m[1]); if (h) new Image().src = h[1] + '.webp' } }
   }, [questions])
   const q = questions[round]
+  const cashable = /\[photo:\/pokemon\//.test(q?.q || '')
   const last = round === rounds - 1
   const mult = last ? 2 : 1
 
@@ -117,10 +124,18 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
     if (phase !== 'banner') return
     const id = setTimeout(() => {
       setMine(null); setTheirs(null); setLeft(TIME); setPop(null); setOppPop(null)
+      setPick(cashable ? 'ask' : 'carre'); setTyped('')
       setPhase('play')
     }, last ? 1700 : 1150)
     return () => clearTimeout(id)
-  }, [phase, last])
+  }, [phase, last, cashable])
+
+  // sans choix au bout de 3 s : les 4 propositions s'affichent
+  useEffect(() => {
+    if (phase !== 'play' || pick !== 'ask') return
+    const id = setTimeout(() => setPick(p => (p === 'ask' ? 'carre' : p)), 3000)
+    return () => clearTimeout(id)
+  }, [phase, pick])
 
   // Question en cours : chrono + réponse de l'adversaire
   useEffect(() => {
@@ -135,8 +150,8 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
     const showTheirs = (a) => {
       remoteRef.current.misses = 0
       if (a.choice < 0) { setTheirs(o => o ?? { choice: -1, t: TIME, pts: 0 }); return }
-      const ok = a.choice === q.correct
-      const pts = ok ? pointsFor(a.t, mult) : 0
+      const pts = answerPts(a, q.correct, mult)
+      const ok = pts > 0
       setTheirs({ choice: a.choice, t: a.t, pts })
       if (ok) { setOppScore(s => s + pts); setOppPop(pts); sfx.oppScore() }
     }
@@ -155,8 +170,8 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
     }, 100)
     if (Number.isFinite(plan.t) && plan.t < TIME && plan.choice >= 0) {
       timers.push(setTimeout(() => {
-        const ok = plan.choice === q.correct
-        const pts = ok ? pointsFor(plan.t, mult) : 0
+        const pts = answerPts(plan, q.correct, mult)
+        const ok = pts > 0
         setTheirs({ choice: plan.choice, t: plan.t, pts })
         if (ok) { setOppScore(s => s + pts); setOppPop(pts); sfx.oppScore() }
       }, plan.t))
@@ -226,11 +241,16 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
   function answer(i, at) {
     if (phase !== 'play' || mine) return
     const t = Math.max(0, Math.min(TIME, at - startRef.current))
-    const ok = i === q.correct
-    const pts = ok ? pointsFor(t, mult) : 0
-    setMine({ choice: i, t, pts })
+    const pts = answerPts({ choice: i, t }, q.correct, mult)
+    const ok = pts > 0
+    setMine({ choice: i, t, pts, typed: i >= 10 ? typed.trim() : undefined })
     if (ok) { setMyScore(s => s + pts); setPop(pts); sfx.good() }
     else { sfx.bad(); navigator.vibrate?.(120) }
+  }
+  // cash : nom tapé, avec une tolérance sur l'orthographe
+  function submitCash(at) {
+    if (!typed.trim()) return
+    answer(cashMatch(typed, q.options[q.correct]) ? 10 + q.correct : CASH_MISS, at)
   }
 
   // Abandon d'un duel en direct : on prévient l'adversaire (questions restantes sans réponse)
@@ -373,22 +393,41 @@ export default function Duel({ topic, me, opponent, ranks, questions, onFinish, 
       ) : (
         <div className="qa" key={'q' + round}>
           <h2 className="question"><QuestionText text={q.q} reveal={reveal} /></h2>
-          <div className="options">
+          {cashable && pick === 'ask' && phase === 'play' && !mine && (
+            <div className="cash-ask">
+              <button className="cash-btn cash" onClick={() => { flushSync(() => setPick('cash')); cashRef.current?.focus() /* même geste : le clavier s'ouvre sur iPhone */ }}><b>💰 Cash</b><small>Tape le nom · points ×2</small></button>
+              <button className="cash-btn carre" onClick={() => setPick('carre')}><b>🔢 Carré</b><small>4 propositions</small></button>
+              <i className="cash-timer" />
+            </div>
+          )}
+          {cashable && pick === 'cash' && !reveal && (
+            <form className={`cash-form ${mine ? (mine.pts > 0 ? 'ok' : 'ko') : ''}`} onSubmit={(e) => { e.preventDefault(); submitCash(e.timeStamp) }}>
+              <input ref={cashRef} value={typed} onChange={e => setTyped(e.target.value)} disabled={!!mine || phase !== 'play'} placeholder="Nom du Pokémon…"
+                autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck="false" enterKeyHint="send" maxLength={30} />
+              <button type="submit" disabled={!!mine || !typed.trim() || phase !== 'play'}>OK</button>
+              {mine && <p>{mine.pts > 0 ? `💰 Cash ! +${mine.pts}` : '❌ Raté…'}</p>}
+            </form>
+          )}
+          {reveal && mine?.choice === CASH_MISS && <p className="cash-msg ko">❌ Cash raté{mine.typed ? ` : « ${mine.typed} »` : ''}</p>}
+          {reveal && mine?.choice >= 10 && mine.choice < 20 && <p className="cash-msg">💰 Cash réussi : points ×2 !</p>}
+          {reveal && !blind && theirs?.choice >= 10 && <p className="cash-msg opp">{opponent.name} a tenté le cash {theirs.choice < 20 ? '💰 et réussi !' : '… raté !'}</p>}
+          {(!cashable || pick === 'carre' || reveal) && <div className="options">
             {q.options.map((opt, i) => {
+              const myPick = mine ? shownPick(mine.choice) : -1
               let cls = 'opt'
-              if (mine && mine.choice === i) cls += i === q.correct ? ' ok' : ' ko'
+              if (mine && myPick === i) cls += i === q.correct ? ' ok' : ' ko'
               if (reveal && i === q.correct) cls += ' ok'
-              if (reveal && i !== q.correct && mine?.choice !== i) cls += ' dim'
+              if (reveal && i !== q.correct && myPick !== i) cls += ' dim'
               return (
                 <button key={i} className={cls} onClick={(e) => answer(i, e.timeStamp)} disabled={!!mine || phase !== 'play'}
                   style={{ animationDelay: `${120 + i * 70}ms` }}>
-                  {mine?.choice === i && <span className="mark mark-me"><Avatar seed={me.avatar} photo={me.photo} size={22} /></span>}
+                  {myPick === i && <span className="mark mark-me"><Avatar seed={me.avatar} photo={me.photo} size={22} />{mine.choice >= 10 && <em className="cash-tag">💰</em>}</span>}
                   <span className="opt-txt">{opt}</span>
-                  {reveal && !blind && theirs?.choice === i && <span className="mark mark-opp"><Avatar seed={opponent.avatar} photo={opponent.photo} size={22} /></span>}
+                  {reveal && !blind && theirs && shownPick(theirs.choice) === i && <span className="mark mark-opp"><Avatar seed={opponent.avatar} photo={opponent.photo} size={22} />{theirs.choice >= 10 && <em className="cash-tag">💰</em>}</span>}
                 </button>
               )
             })}
-          </div>
+          </div>}
           {reveal && mine?.choice === -1 && <p className="timeout-msg">Temps écoulé !</p>}
         </div>
       )}
