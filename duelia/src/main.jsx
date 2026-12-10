@@ -4,13 +4,14 @@ import { createRoot } from 'react-dom/client'
 import './styles.css'
 import './theme-abysse.css'
 import App from './App.jsx'
+import { TraqueTV } from './components/Traque.jsx'
 
 // Thème « Abysse » (couleurs de la pieuvre Kraken), appliqué partout
 document.documentElement.classList.add('abysse')
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {/^\/tv\/?$/.test(location.pathname) || location.hash === '#tv' ? <TraqueTV /> : <App />}
   </StrictMode>,
 )
 

@@ -7,6 +7,7 @@ import QuestionText from './QuestionText.jsx'
 import ConfirmButton from './ConfirmButton.jsx'
 import { ResinPawn } from './PawnCollection.jsx'
 import * as api from '../lib/account.js'
+import { SUPABASE_URL, PUBLIC_KEY } from '../lib/server.js'
 import { sfx } from '../lib/sound.js'
 import { useGroupVoice } from '../lib/groupVoice.js'
 import { BOARDS } from '../lib/traqueBoard.js'
@@ -176,6 +177,7 @@ function TraqueLobby({ v, gameId, officials, topics, friends, act, onExit, onWal
       <header className="top">
         <QuitButton className="icon-btn" label="←" onQuit={() => { api.leaveTraque(gameId).catch(() => {}); onExit() }} />
         <h1>La Chasse au Kraken</h1>
+        <TvButton gameId={gameId} className="icon-btn tq-tv-btn" />
       </header>
       <p className="tq-pitch">De 2 à 8 joueurs : remplissez le trésor pendant les trêves… et soyez le premier à tuer le Kraken pour tout rafler.</p>
 
@@ -354,7 +356,7 @@ function useTicker(ms, deps) {
   return ms == null ? null : left
 }
 
-function TraqueBoard({ v, gameId, act, onExit, vc }) {
+function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
   const [bag, setBag] = useState(false)
   const [target, setTarget] = useState(null) // objet en attente d'une cible
   const me = v.players.find(p => p.seat === v.me)
@@ -452,7 +454,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
     lastPhase.current = v.phase + d.idx + d.reveal
     try {
       if (v.phase === 'show') sfx.dice?.()
-      if (v.phase === 'quiz' && d.reveal) (d.ans?.[v.me]?.[d.idx]?.[0] === d.c ? sfx.good : sfx.bad)?.()
+      if (v.phase === 'quiz' && d.reveal && !tv) (d.ans?.[v.me]?.[d.idx]?.[0] === d.c ? sfx.good : sfx.bad)?.()
       if (v.phase === 'done') sfx.levelUp?.()
     } catch { /* sons facultatifs */ }
   }, [v.phase, d.idx, d.reveal]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -461,10 +463,12 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
   const owners = (id) => v.players.filter(p => p.topics?.some(t => t.id === id)).map(p => p.seat)
 
   return (
-    <div className="screen traque game">
+    <div className={`screen traque game ${tv ? 'tv' : ''}`}>
       {/* pas de zoom : la caméra suit simplement le pion qui se déplace, case par case */}
       <PathBoard v={v} shown={shown} topicOf={topicOf} owners={owners} zoom={false} anchor={null} />
 
+      {tv && <TvSide v={v} code={tv} left={left} />}
+      {!tv && <>
       {/* HUD du haut : une colonne propre, sans chevauchement */}
       <i className="tq-veil" aria-hidden="true" />
       <div className="tq-hud">
@@ -479,6 +483,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
             {{ on: '🎙️', muted: '🔇', asking: '⏳', denied: '🚫', unsupported: '🚫' }[voice.mic] || '🎙️'}</button>}
           {v.status === 'playing' && !v.pause && <button className="tq-round-btn" aria-label="Reprendre plus tard" title="Reprendre plus tard"
             disabled={v.phase !== 'roll'} onClick={() => act(() => api.traquePauseAsk(gameId))}>⏸️</button>}
+          <TvButton gameId={gameId} className="tq-round-btn" />
           <QuitButton className="tq-round-btn" label="✕" inGame onQuit={() => { api.leaveTraque(gameId).catch(() => {}); onExit() }} />
         </div>
       </div>
@@ -524,6 +529,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc }) {
           </>}
         </div>
       </div>
+      </>}
 
       {flash && <div className="tq-flash" key={flash.id} onClick={() => setFlash(null)}>
         <Obj k={flash.k} />
@@ -1393,6 +1399,158 @@ function Finale({ v, onExit, voice, onHangUp }) {
         <button className="btn btn-small btn-ghost" onClick={onHangUp}>📞 Raccrocher</button>
       </div>}
       <button className="kh-play wide" onClick={onExit}>Retour à l'accueil</button>
+    </div>
+  )
+}
+
+/* ---------- Mode télé ---------- */
+// Sur le téléphone : relier une télé (qui affiche un code sur duelia.vercel.app/tv) à la partie
+export function TvButton({ gameId, className }) {
+  const [open, setOpen] = useState(false)
+  const [code, setCode] = useState('')
+  const [msg, setMsg] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const link = async () => {
+    setBusy(true); setMsg(null)
+    try { await api.traqueTvLink(code, gameId); setMsg({ ok: true, t: 'Télé reliée ! Le plateau s\'affiche sur l\'écran 📺' }); setTimeout(() => { setOpen(false); setMsg(null); setCode('') }, 1800) }
+    catch (e) { setMsg({ ok: false, t: errText(e) }) } finally { setBusy(false) }
+  }
+  return <>
+    <button className={className} onClick={() => setOpen(true)} aria-label="Afficher sur la télé" title="Afficher sur la télé">📺</button>
+    {open && (
+      <div className="sheet-backdrop" onClick={() => setOpen(false)}>
+        <div className="sheet tv-sheet" onClick={e => e.stopPropagation()}>
+          <h2>📺 Jouer sur la télé</h2>
+          <ol>
+            <li>Sur la télé (ou un ordi branché dessus), ouvre <b>duelia.vercel.app/tv</b></li>
+            <li>Tape ci-dessous le code affiché sur l'écran</li>
+          </ol>
+          <p className="muted small">Le plateau s'affiche en grand sur la télé ; chacun continue de jouer et de répondre sur son téléphone.</p>
+          <input className="tv-code-in" value={code} maxLength={4} autoCapitalize="characters" autoComplete="off" placeholder="CODE"
+            onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} onKeyDown={e => { if (e.key === 'Enter' && code.length === 4) link() }} />
+          {msg && <p className={msg.ok ? 'tv-ok' : 'tv-err'}>{msg.t}</p>}
+          <button className="btn btn-primary wide" disabled={code.length !== 4 || busy} onClick={link}>{busy ? '…' : 'Relier la télé'}</button>
+          <button className="btn btn-ghost wide" onClick={() => setOpen(false)}>Fermer</button>
+        </div>
+      </div>
+    )}
+  </>
+}
+
+// Colonne de droite sur la télé : tour en cours, trésor, joueurs
+function TvSide({ v, code, left }) {
+  const turnP = v.players.find(p => p.seat === v.turn)
+  const name = (p) => bare(p?.name) || '…'
+  const sec = left != null ? ` · ${Math.ceil(left / 1000)} s` : ''
+  const [title, sub] = v.phase === 'done' ? ['🏆 Partie terminée', '']
+    : v.phase === 'order' ? ['🎲 Qui commence ?', 'Lancez votre dé sur votre téléphone']
+    : v.phase === 'haunt' ? [`👻 ${name(turnP)} hante le plateau…`, 'Qui va reculer ?']
+    : v.phase === 'aim' ? ['💣 Le canon est chargé !', 'Qui va prendre le boulet ?']
+    : v.phase === 'cannon' ? ['💣 Trois canons…', '1, 2 ou 3 boulets ?']
+    : v.phase === 'vote' ? ['👻 L\'équipage fantôme vote', 'Avancer ou reculer de 2 cases ?']
+    : v.phase === 'roll' ? [`🎲 Au tour de ${name(turnP)}`, `Lance le dé sur ton téléphone${sec}`]
+    : v.phase === 'quiz' && v.data?.reveal ? ['✅ Réponse !', 'Qui avait juste ?']
+    : v.phase === 'quiz' ? ['❓ Question !', 'Répondez sur vos téléphones']
+    : v.phase === 'shop' ? [`🛒 ${name(turnP)} fait ses courses`, '']
+    : [`Au tour de ${name(turnP)}`, bare((v.log || []).slice(-1)[0]?.t)]
+  const players = v.players.filter(p => p.status !== 'declined')
+  return (
+    <aside className="tv-side">
+      <div className="tv-brand"><img src="/mascotte/pirate.webp" alt="" /><span><b>La Chasse au Kraken</b><small>Tour {v.round}</small></span></div>
+      <div className="tv-turn" style={{ '--c': SEAT_COLORS[v.turn] }}><b>{title}</b>{sub && <small>{sub}</small>}</div>
+      <div className="tv-treasure"><img src={sk('/traque/ico/case-chest.webp')} alt="" /><span><small>Trésor du Kraken</small><b>{v.treasure} lingots</b></span></div>
+      <ul className="tv-players">
+        {players.map(p => (
+          <li key={p.seat} style={{ '--c': SEAT_COLORS[p.seat] }} className={`${p.seat === v.turn ? 'turn' : ''} ${p.status === 'left' ? 'gone' : ''}`}>
+            <img src={pawnImg(p.pawn, p.seat)} alt="" />
+            {(v.reacts || []).filter(r => r.seat === p.seat).map(r => <span key={r.id} className="tq-react hud">{r.e}</span>)}
+            <span><b>{name(p)}</b><small><Pearl /> {p.pearls} · case {p.pos}{p.items?.length ? ` · 🎒 ${p.items.length}` : ''}{p.skip ? ' · ⚓' : ''}{p.bubble ? ' · 🫧' : ''}{p.ghost ? ' · 👻' : ''}</small></span>
+          </li>
+        ))}
+      </ul>
+      <ol className="tv-log">{(v.log || []).slice(-4).reverse().map((l, i) => <li key={i}>{bare(l.t)}</li>)}</ol>
+      <div className="tv-code">📺 Code télé : <b>{code}</b></div>
+    </aside>
+  )
+}
+
+// Page de la télé (duelia.vercel.app/tv) : aucun compte, un code à relier depuis un téléphone de la partie
+const tvRpc = async (fn, args = {}) => {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: PUBLIC_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) })
+  if (!res.ok) throw new Error(`serveur ${res.status}`)
+  const t = await res.text()
+  return t ? JSON.parse(t) : null
+}
+const TV_KEY = 'kraken:tv-code'
+export function TraqueTV() {
+  const [code, setCode] = useState(() => { try { return localStorage.getItem(TV_KEY) } catch { return null } })
+  const [v, setV] = useState(null)
+  const [err, setErr] = useState(null)
+  const verRef = useRef(-1)
+  useEffect(() => {
+    if (code) return
+    tvRpc('tv_new').then(c => { try { localStorage.setItem(TV_KEY, c) } catch { /* stockage indisponible */ } setCode(c) }).catch(() => setErr('Pas de connexion… on réessaie.'))
+  }, [code, err])
+  useEffect(() => {
+    if (!code) { const id = setTimeout(() => setErr(e => e && e + ' '), 3000); return () => clearTimeout(id) }
+    let alive = true, inflight = false
+    const poll = async () => {
+      if (inflight) return
+      inflight = true
+      try {
+        const nv = await tvRpc('tv_view', { p_code: code })
+        if (!alive) return
+        if (nv?.missing) { try { localStorage.removeItem(TV_KEY) } catch { /* idem */ } setCode(null); return }
+        if (nv?.waiting) { verRef.current = -1; setV(null) }
+        else if (nv && (nv.version !== verRef.current || nv.data?.left_ms != null)) { verRef.current = nv.version; setV(nv) }
+        setErr(null)
+      } catch { if (alive) setErr('Connexion perdue… on réessaie.') } finally { inflight = false }
+    }
+    poll()
+    const iv = setInterval(poll, 1000)
+    return () => { alive = false; clearInterval(iv) }
+  }, [code])
+  // pas de mise en veille de l'écran pendant la partie
+  useEffect(() => {
+    let lock = null
+    const get = () => navigator.wakeLock?.request('screen').then(l => { lock = l }).catch(() => {})
+    get()
+    const vis = () => { if (!document.hidden) get() }
+    document.addEventListener('visibilitychange', vis)
+    return () => { document.removeEventListener('visibilitychange', vis); lock?.release?.().catch(() => {}) }
+  }, [])
+  const fs = () => { try { document.documentElement.requestFullscreen?.() } catch { /* facultatif */ } }
+
+  if (!v || v.status === 'cancelled') return (
+    <div className="tv-pair" onClick={fs}>
+      <img className="tv-pair-logo" src="/icon-512.png" alt="" />
+      <h1>La Chasse au Kraken sur la télé</h1>
+      {code ? <>
+        <p>Dans la partie, sur ton téléphone, touche <b>📺</b> puis entre ce code :</p>
+        <div className="tv-pair-code">{code.split('').map((c, i) => <span key={i}>{c}</span>)}</div>
+        <p className="muted">{v?.status === 'cancelled' ? 'La partie a été annulée. Reliez une nouvelle partie avec le même code.' : 'Le plateau s\'affichera ici, chacun joue sur son téléphone.'}</p>
+      </> : <div className="spinner" />}
+      {err && <p className="muted">{err}</p>}
+      <small className="tv-pair-hint">Astuce : touche l'écran pour passer en plein écran</small>
+    </div>
+  )
+  const skin = applySkin(v.map)
+  const players = v.players.filter(p => p.status !== 'declined')
+  return (
+    <div className={`tq-skin-${skin} tv-root`} onDoubleClick={fs}>
+      {v.status === 'lobby' || v.status === 'paused'
+        ? <div className="tv-pair">
+            <h1>{v.status === 'paused' ? '⏸️ Partie en pause' : '🐙 La Chasse au Kraken'}</h1>
+            <p>{v.status === 'paused' ? 'La partie reprendra quand tout le monde sera revenu.' : 'Le salon se remplit… l\'hôte lance la partie depuis son téléphone.'}</p>
+            <ul className="tv-lobby">{players.map(p => (
+              <li key={p.seat} style={{ '--c': SEAT_COLORS[p.seat] }}>
+                <img src={pawnImg(p.pawn, p.seat)} alt="" /><b>{bare(p.name)}</b>
+                <small>{p.status === 'invited' ? '⏳ invité' : p.topics?.length === 3 ? '✅ prêt' : '✏️ choisit'}</small>
+              </li>))}</ul>
+            <small className="tv-pair-hint">📺 Code télé : {code}</small>
+          </div>
+        : <TraqueBoard key={v.id} v={v} gameId={v.id} act={() => {}} onExit={() => {}} tv={code}
+            vc={{ voice: { speaking: {}, peerMic: {}, mic: 'off' }, peers: [], hungUp: true, onHangUp: () => {} }} />}
     </div>
   )
 }

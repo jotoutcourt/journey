@@ -2377,3 +2377,67 @@ html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e028
   filter: drop-shadow(0 0 4px #ffd75eaa); animation: noel-blink 1.6s steps(2) infinite; }
 @keyframes noel-blink { 50% { filter: drop-shadow(0 0 7px #ff3b4fcc) hue-rotate(40deg); } }
 @media (prefers-reduced-motion: reduce) { .decor-noel::before { animation: none; } }
+
+/* ===== Mode télé (duelia.vercel.app/tv) : plateau à gauche, infos à droite, écran paysage ===== */
+.tq-tv-btn { margin-left: auto; font-size: 20px; }
+.tv-sheet ol { margin: 4px 0 8px; padding-left: 20px; display: grid; gap: 6px; text-align: left; }
+.tv-code-in { width: 100%; box-sizing: border-box; text-align: center; font: 900 34px var(--display); letter-spacing: 12px; padding: 10px; border-radius: 14px;
+  border: 2px solid #ffffff33; background: #0b0626; color: #fff; text-transform: uppercase; margin: 6px 0 4px; }
+.tv-code-in:focus { outline: none; border-color: var(--gold); }
+.tv-ok { color: #6ee7a8; font-weight: 800; text-align: center; }
+.tv-err { color: #ff8c9b; font-weight: 700; text-align: center; }
+.tv-root, .tv-pair { position: fixed; inset: 0; overflow: hidden; }
+.tv-pair { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding: 4vh 4vw; text-align: center; color: #fff; cursor: default;
+  background: radial-gradient(ellipse at 50% 30%, #2a0e6be6, #0a0420f2 70%), url(/decor/accueil-fond.webp) center / cover, #070320; font-size: clamp(16px, 1.6vw, 34px); }
+.tv-pair h1 { margin: 0; font: 900 clamp(26px, 3.4vw, 72px) var(--display); color: var(--gold); text-shadow: 0 4px 0 #0008; }
+.tv-pair p { margin: 0; max-width: 60ch; }
+.tv-pair-logo { width: clamp(90px, 13vh, 180px); border-radius: 24%; box-shadow: 0 10px 40px #b04dff66; }
+.tv-pair-code { display: flex; gap: 1.4vw; margin: 1vh 0; }
+.tv-pair-code span { display: grid; place-items: center; width: clamp(70px, 9vw, 180px); aspect-ratio: .8; border-radius: 18px; background: #ffffff12; border: 3px solid var(--gold);
+  font: 900 clamp(48px, 7vw, 150px) var(--display); color: #fff; box-shadow: 0 8px 0 #0006, inset 0 0 30px #ffd54a22; }
+.tv-pair-hint { position: absolute; bottom: 3vh; opacity: .55; font-size: .7em; }
+.tv-lobby { list-style: none; margin: 2vh 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vw; }
+.tv-lobby li { display: grid; justify-items: center; gap: 4px; width: clamp(110px, 11vw, 220px); padding: 1.6vh 1vw; border-radius: 18px; background: #ffffff10; box-shadow: inset 0 0 0 3px var(--c); }
+.tv-lobby img { width: 70%; aspect-ratio: 1; object-fit: contain; }
+.tv-lobby small { opacity: .75; font-size: .75em; }
+
+.traque.game.tv { position: fixed; inset: 0; min-height: 0; height: auto; }
+.traque.game.tv, .traque.game.tv * { pointer-events: none !important; }
+.traque.game.tv .tq-path { right: 30vw; overflow: hidden; }
+.traque.game.tv .tq-track { width: 135% !important; }
+.tq-skin-epave .traque.game.tv .tq-track { width: 125% !important; }
+.traque.game.tv .tq-center, .traque.game.tv .tq-quiz-wrap { right: 30vw; }
+.traque.game.tv .tq-quiz-wrap { left: 0; bottom: 0; top: 0; align-items: center; padding: 3vh 3vw; background: #05021a99; }
+.traque.game.tv .tq-flash { left: 35vw; }
+.traque.game.tv .tq-frame-x, .traque.game.tv .kh-play.wide, .traque.game.tv .to-go, .traque.game.tv .tq-quiz-foot .btn { display: none; }
+@media (min-height: 600px) { .traque.game.tv .tq-quiz, .traque.game.tv .tq-center > *, .traque.game.tv .tq-finale, .traque.game.tv .tq-flash { zoom: 1.25; } }
+@media (min-height: 800px) { .traque.game.tv .tq-quiz, .traque.game.tv .tq-center > *, .traque.game.tv .tq-finale, .traque.game.tv .tq-flash { zoom: 1.6; } }
+@media (min-height: 1000px) { .traque.game.tv .tq-quiz, .traque.game.tv .tq-center > *, .traque.game.tv .tq-finale, .traque.game.tv .tq-flash { zoom: 1.9; } }
+.traque.game.tv .tq-quiz { width: min(100%, 560px); }
+.tv-side { position: absolute; top: 0; right: 0; bottom: 0; width: 30vw; z-index: 40; box-sizing: border-box; padding: 2.4vh 1.6vw; display: flex; flex-direction: column; gap: 1.6vh;
+  color: #fff; font-size: clamp(13px, 1.25vw, 30px); background: linear-gradient(180deg, #1b0a44f5, #0b0526f8); box-shadow: -10px 0 40px #0009; border-left: 2px solid #ffffff1a; overflow: hidden; }
+.tv-brand { display: flex; align-items: center; gap: .7em; }
+.tv-brand img { width: 3em; height: 3em; object-fit: contain; }
+.tv-brand span, .tv-treasure span, .tv-players span, .tv-turn { display: flex; flex-direction: column; min-width: 0; }
+.tv-brand b { font: 900 1.35em var(--display); color: var(--gold); line-height: 1.1; }
+.tv-brand small, .tv-treasure small { opacity: .7; font-size: .8em; }
+.tv-turn { padding: .8em 1em; border-radius: 16px; background: color-mix(in srgb, var(--c, #7c4dff) 28%, #0000); box-shadow: inset 0 0 0 3px var(--c, #7c4dff); }
+.tv-turn b { font: 900 1.3em var(--display); line-height: 1.15; }
+.tv-turn small { opacity: .85; margin-top: .2em; }
+.tv-treasure { display: flex; align-items: center; gap: .7em; padding: .5em .8em; border-radius: 14px; background: #ffc94018; box-shadow: inset 0 0 0 2px #ffc94055; }
+.tv-treasure img { width: 2.6em; height: 2.6em; object-fit: contain; }
+.tv-treasure b { font: 900 1.4em var(--display); color: var(--gold); }
+.tv-players { list-style: none; margin: 0; padding: 0; display: grid; gap: .55em; }
+.tv-players li { position: relative; display: flex; align-items: center; gap: .7em; padding: .45em .7em; border-radius: 14px; background: #ffffff0d; box-shadow: inset 4px 0 0 var(--c); transition: transform .3s, background .3s; }
+.tv-players li.turn { background: color-mix(in srgb, var(--c) 30%, #0000); box-shadow: inset 0 0 0 3px var(--c); transform: scale(1.03); }
+.tv-players li.gone { opacity: .45; }
+.tv-players img:not(.tq-pearl) { width: 2.6em; height: 2.6em; object-fit: contain; flex: none; }
+.tv-players b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-players small { opacity: .85; font-size: .82em; display: flex; align-items: center; gap: .25em; flex-wrap: wrap; }
+.tv-players .tq-pearl, .tv-side .tq-pearl { width: 1.1em; height: 1.1em; }
+.tv-players .tq-react.hud { left: 2.2em; top: 50%; transform: translate(-50%, -50%); font-size: 1.8em; }
+.tv-log { list-style: none; margin: auto 0 0; padding: 0; display: grid; gap: .3em; font-size: .78em; opacity: .75; }
+.tv-log li:first-child { opacity: 1; font-weight: 700; }
+.tv-code { font-size: .75em; opacity: .55; text-align: center; }
+.tv-code b { letter-spacing: 2px; }
+.traque.game.tv .tq-quiz-foot .muted { display: none; }
