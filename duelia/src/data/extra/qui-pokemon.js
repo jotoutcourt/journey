@@ -1,7 +1,7 @@
 const Q = (q, ...a) => [q, ...a]
 
 export default [
-  Q('Qui est ce Pokémon ? (zoom) [photo:/pokemon/bulbizarre-zoom.webp]', 'Bulbizarre', 'Herbizarre', 'Ampibidou', 'Farfaduvet'),
+  Q('Qui est ce Pokémon ? [photo:/pokemon/bulbizarre-zoom.webp]', 'Bulbizarre', 'Herbizarre', 'Ampibidou', 'Farfaduvet'),
   Q('Qui est ce Pokémon ? [photo:/pokemon/bulbizarre.webp]', 'Bulbizarre', 'Herbizarre', 'Florizarre', 'Nucléos'),
   Q('Qui est ce Pokémon ? (pixelisé) [photo:/pokemon/herbizarre-pix.webp]', 'Herbizarre', 'Bulbizarre', 'Florizarre', 'Feuforêve'),
   Q('Qui est ce Pokémon ? (zoom) [photo:/pokemon/herbizarre-zoom.webp]', 'Herbizarre', 'Florizarre', 'Feuforêve', 'Phanpy'),
