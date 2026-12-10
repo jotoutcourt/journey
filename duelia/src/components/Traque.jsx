@@ -462,15 +462,32 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
 
   const topicOf = (id) => v.topics?.[id] || { id, name: id }
   const owners = (id) => v.players.filter(p => p.topics?.some(t => t.id === id)).map(p => p.seat)
+  // mode manette : une télé affiche le plateau, le téléphone ne garde que ce qui nous concerne
+  const [boardView, setBoardView] = useState(false)
+  const pad = !tv && !!v.tv && !boardView && v.phase !== 'done'
+  const mineSeat = d.seat === v.me
+  const inSeats = (d.seats || []).includes(v.me)
+  const useItem = (k) => { if (ITEMS[k].target) { setTarget(k); setBag(false) } else { setBag(false); act(() => api.traqueUse(gameId, k)) } }
+  const pauseAsk = v.pause && v.status === 'playing' && (
+    (v.pause.yes || []).includes(v.me)
+      ? <div className="tq-pause-ask mine">⏸️ Pause proposée · en attente des autres joueurs…</div>
+      : <div className="tq-pause-ask">
+          <b>⏸️ {bare(v.players.find(p => p.seat === v.pause.by)?.name)} propose de reprendre la partie plus tard</b>
+          <small>Tout est sauvegardé, la partie vous attendra 7 jours.</small>
+          <span><button className="btn btn-small btn-gold" onClick={() => act(() => api.traquePauseVote(gameId, true))}>D'accord</button>
+            <button className="btn btn-small btn-ghost" onClick={() => act(() => api.traquePauseVote(gameId, false))}>On continue</button></span>
+        </div>)
 
   return (
-    <div className={`screen traque game ${tv ? 'tv' : ''}`}>
+    <div className={`screen traque game ${tv ? 'tv' : ''} ${pad ? 'pad' : ''}`}>
       {/* pas de zoom : la caméra suit simplement le pion qui se déplace, case par case */}
-      <PathBoard v={v} shown={shown} topicOf={topicOf} owners={owners} zoom={false} anchor={null} />
+      {!pad && <PathBoard v={v} shown={shown} topicOf={topicOf} owners={owners} zoom={false} anchor={null} />}
+      {pad && <Pad v={v} me={me} d={d} left={left} myTurn={myTurn} inSeats={inSeats} gameId={gameId} act={act} vc={vc} onExit={onExit}
+        onUse={useItem} onBoard={() => setBoardView(true)} pauseAsk={pauseAsk} />}
 
       {tv && <TvSide v={v} code={tv} left={left} />}
       {tv && <TvFx v={v} />}
-      {!tv && <>
+      {!tv && !pad && <>
       {/* HUD du haut : une colonne propre, sans chevauchement */}
       <i className="tq-veil" aria-hidden="true" />
       <div className="tq-hud">
@@ -485,7 +502,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
             {{ on: '🎙️', muted: '🔇', asking: '⏳', denied: '🚫', unsupported: '🚫' }[voice.mic] || '🎙️'}</button>}
           {v.status === 'playing' && !v.pause && <button className="tq-round-btn" aria-label="Reprendre plus tard" title="Reprendre plus tard"
             disabled={v.phase !== 'roll'} onClick={() => act(() => api.traquePauseAsk(gameId))}>⏸️</button>}
-          <TvButton gameId={gameId} className="tq-round-btn" />
+          {v.tv ? <button className="tq-round-btn" onClick={() => setBoardView(false)} aria-label="Mode manette" title="Mode manette">📱</button> : <TvButton gameId={gameId} className="tq-round-btn" />}
           <QuitButton className="tq-round-btn" label="✕" inGame onQuit={() => { api.leaveTraque(gameId).catch(() => {}); onExit() }} />
         </div>
       </div>
@@ -510,15 +527,7 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
       </ul>
       </div>
       {voice.needTap && <button className="link-btn tq-tap" onClick={voice.unlock}>🔊 Touche ici pour entendre les autres</button>}
-      {v.pause && v.status === 'playing' && (
-        (v.pause.yes || []).includes(v.me)
-          ? <div className="tq-pause-ask mine">⏸️ Pause proposée · en attente des autres joueurs…</div>
-          : <div className="tq-pause-ask">
-              <b>⏸️ {bare(v.players.find(p => p.seat === v.pause.by)?.name)} propose de reprendre la partie plus tard</b>
-              <small>Tout est sauvegardé, la partie vous attendra 7 jours.</small>
-              <span><button className="btn btn-small btn-gold" onClick={() => act(() => api.traquePauseVote(gameId, true))}>D'accord</button>
-                <button className="btn btn-small btn-ghost" onClick={() => act(() => api.traquePauseVote(gameId, false))}>On continue</button></span>
-            </div>)}
+      {pauseAsk}
 
       {/* HUD du bas */}
       <div className="tq-hud-bottom">
@@ -539,25 +548,25 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
       </div>}
 
       {/* Moments forts au centre de l'écran */}
-      {v.phase === 'show' && diceOn && (d.dice || []).length > 0 && <div className="tq-center"><div className="tq-dice">{d.dice.map((n, i) => <DieFace key={i} n={n} />)}</div></div>}
-      {v.phase === 'event' && (d.reveal ? <Reveal ids={d.reveal} topicOf={topicOf} /> : d.fx?.order ? null : d.fx?.duel ? (diceOn ? <DuelDice key={d.text} v={v} d={d} /> : null) : d.fx?.volley ? <CannonVolley key={d.text} v={v} d={d} /> : <EventView key={d.text} d={d} />)}
+      {!pad && v.phase === 'show' && diceOn && (d.dice || []).length > 0 && <div className="tq-center"><div className="tq-dice">{d.dice.map((n, i) => <DieFace key={i} n={n} />)}</div></div>}
+      {!pad && v.phase === 'event' && (d.reveal ? <Reveal ids={d.reveal} topicOf={topicOf} /> : d.fx?.order ? null : d.fx?.duel ? (diceOn ? <DuelDice key={d.text} v={v} d={d} /> : null) : d.fx?.volley ? <CannonVolley key={d.text} v={v} d={d} /> : <EventView key={d.text} d={d} />)}
       {(v.phase === 'order' || (v.phase === 'event' && d.fx?.order)) && <OrderRoll key="order" v={v} d={v.phase === 'order' ? d : { ...d, rolls: d.fx.rolls }} done={v.phase !== 'order'} left={left} onRoll={() => act(() => api.traqueOrderRoll(gameId))} />}
       {v.phase === 'haunt' && d.seat === v.me && <Haunt v={v} onPick={(s) => act(() => api.traqueHaunt(gameId, s))} />}
-      {v.phase === 'pick' && <Cursed v={v} d={d} left={left} onPick={(i) => act(() => api.traqueCursed(gameId, i))} />}
-      {v.phase === 'aim' && <Aim v={v} d={d} left={left} onPick={(s) => act(() => api.traqueAim(gameId, s))} />}
-      {v.phase === 'cannon' && <CannonPick v={v} d={d} left={left} onPick={(i) => act(() => api.traqueFire(gameId, i))} />}
-      {v.phase === 'vote' && <CrewVote v={v} d={d} left={left} onVote={(up) => act(() => api.traqueVote(gameId, up))} />}
-      {v.phase === 'duelroll' && <DuelResult key={`${d.winner}-${d.loser}`} v={v} d={d} onRoll={() => act(() => api.traqueRoll(gameId))} />}
+      {v.phase === 'pick' && (!pad || mineSeat) && <Cursed v={v} d={d} left={left} onPick={(i) => act(() => api.traqueCursed(gameId, i))} />}
+      {v.phase === 'aim' && (!pad || mineSeat) && <Aim v={v} d={d} left={left} onPick={(s) => act(() => api.traqueAim(gameId, s))} />}
+      {v.phase === 'cannon' && (!pad || mineSeat) && <CannonPick v={v} d={d} left={left} onPick={(i) => act(() => api.traqueFire(gameId, i))} />}
+      {v.phase === 'vote' && (!pad || !mineSeat) && <CrewVote v={v} d={d} left={left} onVote={(up) => act(() => api.traqueVote(gameId, up))} />}
+      {v.phase === 'duelroll' && (!pad || [d.winner, d.loser].includes(v.me)) && <DuelResult key={`${d.winner}-${d.loser}`} v={v} d={d} onRoll={() => act(() => api.traqueRoll(gameId))} />}
 
-      {v.phase === 'intro' && <Intro v={v} d={d} left={left} topicOf={topicOf} onReady={() => act(() => api.traqueReady(gameId))} />}
-      {v.phase === 'shop' && <Shop v={v} d={d} me={me} left={left} onBuy={(k) => act(() => api.traqueBuy(gameId, k))} onLeave={() => act(() => api.traqueShopLeave(gameId))} />}
-      {v.phase === 'quiz' && <div className="tq-quiz-wrap"><Quiz v={v} d={d} left={left} me={me} topicOf={topicOf} onAnswer={(i) => act(() => api.traqueAnswer(gameId, d.idx, i))}
+      {v.phase === 'intro' && (!pad || inSeats) && <Intro v={v} d={d} left={left} topicOf={topicOf} onReady={() => act(() => api.traqueReady(gameId))} />}
+      {v.phase === 'shop' && (!pad || mineSeat) && <Shop v={v} d={d} me={me} left={left} onBuy={(k) => act(() => api.traqueBuy(gameId, k))} onLeave={() => act(() => api.traqueShopLeave(gameId))} />}
+      {v.phase === 'quiz' && (!pad || inSeats) && <div className="tq-quiz-wrap"><Quiz v={v} d={d} left={left} me={me} topicOf={topicOf} onAnswer={(i) => act(() => api.traqueAnswer(gameId, d.idx, i))}
         onWrite={(txt) => act(() => api.traqueWrite(gameId, d.idx, txt))}
         onJoker={() => act(() => api.traqueUse(gameId, 'joker'))} /></div>}
       {v.phase === 'done' && <div className="tq-quiz-wrap"><Finale v={v} onExit={onExit} voice={peers.length > 0 && !hungUp ? voice : null} onHangUp={onHangUp} /></div>}
 
       {bag && <Bag me={me} v={v} onClose={() => setBag(false)}
-        onUse={(k) => { if (ITEMS[k].target) { setTarget(k); setBag(false) } else { setBag(false); act(() => api.traqueUse(gameId, k)) } }} />}
+        onUse={useItem} />}
       {target && (
         <div className="sheet-backdrop" onClick={() => setTarget(null)}>
           <div className="sheet" onClick={e => e.stopPropagation()}>
@@ -571,6 +580,81 @@ function TraqueBoard({ v, gameId, act, onExit, vc, tv = null }) {
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+// Mode manette (une télé affiche le plateau) : le téléphone garde seulement ce qui nous concerne
+function Pad({ v, me, d, left, myTurn, inSeats, gameId, act, vc, onExit, onUse, onBoard, pauseAsk }) {
+  const { voice, peers } = vc
+  const alive = v.players.filter(p => ['joined', 'bot', 'left'].includes(p.status))
+  const rank = [...alive].sort((a, b) => b.pos - a.pos).findIndex(p => p.seat === v.me) + 1
+  const name = (s) => (s === v.me ? 'Toi' : bare(v.players.find(p => p.seat === s)?.name))
+  const items = me?.items || []
+  const canUse = v.phase === 'roll' && myTurn && !me?.ghost
+  // petite notif quand un événement nous concerne (l'animation complète est à la télé)
+  const [news, setNews] = useState(null)
+  const seen = useRef(null)
+  const txt = v.phase === 'event' && d.text && !d.fx?.order ? d.text : null
+  useEffect(() => {
+    if (!txt || seen.current === txt) return
+    seen.current = txt
+    const me_ = d.fx?.seat === v.me || txt.includes(bare(me?.name) || '\u0000')
+    if (!me_) return
+    setTimeout(() => setNews(txt), 0)
+    const id = setTimeout(() => setNews(n => (n === txt ? null : n)), 4000)
+    return () => clearTimeout(id)
+  }, [txt]) // eslint-disable-line react-hooks/exhaustive-deps
+  let status
+  if (v.phase === 'roll' && myTurn) status = (
+    <div className="pad-go">
+      <button className="tq-dice-btn pad-dice" onClick={() => act(() => api.traqueRoll(gameId))}><Die /><b>Lancer le dé</b></button>
+      {left != null && <small>{Math.ceil(left / 1000)} s</small>}
+    </div>)
+  else if (v.phase === 'quiz' && !inSeats) status = <div className="pad-wait"><b>🧠 {(d.seats || []).map(name).join(' et ')} {(d.seats || []).length > 1 ? 'répondent' : 'répond'}…</b><small>📺 La question est sur la télé</small></div>
+  else if (v.phase === 'shop' && d.seat !== v.me) status = <div className="pad-wait"><b>🏪 {name(d.seat)} fait ses courses…</b><small>📺 Regarde la télé</small></div>
+  else status = (
+    <div className="pad-wait">
+      <b style={{ color: SEAT_COLORS[v.turn] }}>{v.phase === 'order' ? 'Qui commence ?' : myTurn ? 'C\'est ton tour' : `Au tour de ${name(v.turn) || '…'}`}</b>
+      <small>{bare((v.log || []).slice(-1)[0]?.t) || '📺 Regarde la télé'}</small>
+    </div>)
+  return (
+    <div className="tq-pad">
+      <div className="pad-top">
+        <span className="pad-tv">📺 Le plateau est sur la télé</span>
+        {peers.length > 0 && <button className={`tq-round-btn mic ${voice.mic}`} onClick={voice.toggleMic} disabled={voice.mic === 'asking' || voice.mic === 'unsupported'} aria-label="Micro">
+          {{ on: '🎙️', muted: '🔇', asking: '⏳', denied: '🚫', unsupported: '🚫' }[voice.mic] || '🎙️'}</button>}
+        {v.status === 'playing' && !v.pause && <button className="tq-round-btn" aria-label="Reprendre plus tard" disabled={v.phase !== 'roll'} onClick={() => act(() => api.traquePauseAsk(gameId))}>⏸️</button>}
+        <QuitButton className="tq-round-btn" label="✕" inGame onQuit={() => { api.leaveTraque(gameId).catch(() => {}); onExit() }} />
+      </div>
+      <div className="pad-me" style={{ '--c': SEAT_COLORS[v.me] }}>
+        <img src={pawnImg(me?.pawn, v.me)} alt="" />
+        <div>
+          <b>{bare(me?.name)}</b>
+          <small><Pearl /> {me?.pearls ?? 0} perles · case {me?.pos ?? 0}</small>
+          <small>{rank ? `${rank === 1 ? '🥇 1er' : `${rank}e`} sur ${alive.length}` : ''}{me?.skip ? ' · ⚓ passe son tour' : ''}{me?.bubble ? ' · 🫧' : ''}{me?.ghost ? ' · 👻 fantôme' : ''}</small>
+        </div>
+        <span className="pad-treasure"><img src={sk('/traque/ico/case-chest.webp')} alt="" /><b>{v.treasure}</b></span>
+      </div>
+      {pauseAsk}
+      <div className="pad-status" style={{ '--c': SEAT_COLORS[v.turn] }}>{status}</div>
+      {news && <div className="pad-news" key={news}>{bare(news)}</div>}
+      <div className="pad-bag">
+        <h3>🎒 Mon sac <small>{items.length}/3</small></h3>
+        {items.length === 0 && <p className="muted">Vide : arrête-toi à une boutique 🏪</p>}
+        {items.map((k, i) => (
+          <div key={k + i} className="pad-item">
+            <Obj k={k} />
+            <span><b>{ITEMS[k]?.name}</b><small>{ITEMS[k]?.desc}</small></span>
+            {k === 'joker' ? <small className="muted">en question</small> : ITEMS[k]?.passive ? <small className="muted">auto</small>
+              : <button className="btn btn-small btn-gold" disabled={!canUse} onClick={() => onUse(k)}>Utiliser</button>}
+          </div>
+        ))}
+        {items.some(k => k !== 'joker' && !ITEMS[k]?.passive) && !canUse && <small className="muted pad-hint">Utilisable à ton tour, avant de lancer le dé</small>}
+      </div>
+      <ReactBar gameId={gameId} inline />
+      {voice.needTap && <button className="link-btn" onClick={voice.unlock}>🔊 Touche ici pour entendre les autres</button>}
+      <button className="link-btn pad-board" onClick={onBoard}>🗺️ Voir le plateau sur mon téléphone</button>
     </div>
   )
 }

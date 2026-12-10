@@ -2522,3 +2522,36 @@ html.abysse .decor-noel .btn-primary { background: linear-gradient(180deg, #e028
 .tq-quiz .cash-ask.tq-cash { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: relative; }
 .tq-quiz .cash-form.tq-cash { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .tq-quiz .cash-msg.tq-wmsg { margin: 4px 0 8px !important; }
+
+/* Mode manette : la télé affiche le plateau, le téléphone garde l'essentiel */
+.traque.game.pad { background: radial-gradient(120% 70% at 50% 0%, #2a1a5e, #120a2c 70%); overflow-y: auto; }
+.tq-pad { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 14px; min-height: 100%; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 20px); box-sizing: border-box; color: #fff; }
+.pad-top { display: flex; align-items: center; gap: 8px; }
+.pad-tv { flex: 1; font-weight: 800; font-size: 14px; color: #c9b8ff; }
+.pad-me { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; background: #ffffff10; border: 2px solid var(--c); }
+.pad-me > img { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 4px 8px #0008); }
+.pad-me > div { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pad-me b { font: 900 20px var(--display); }
+.pad-me small { font-weight: 700; color: #e4dafb; display: flex; align-items: center; gap: 4px; }
+.pad-me .tq-pearl { width: 16px; height: 16px; }
+.pad-treasure { display: flex; flex-direction: column; align-items: center; font: 900 16px var(--display); color: var(--gold); }
+.pad-treasure img { width: 40px; height: 40px; object-fit: contain; }
+.pad-status { min-height: 150px; display: grid; place-items: center; text-align: center; padding: 18px; border-radius: 24px; background: #ffffff0c; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c, #8a6cff) 55%, transparent); }
+.pad-wait { display: flex; flex-direction: column; gap: 8px; }
+.pad-wait b { font: 900 24px var(--display); line-height: 1.2; }
+.pad-wait small { font-weight: 700; color: #d6c9f7; font-size: 15px; }
+.pad-go { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pad-go small { font-weight: 800; color: #ffe08a; }
+.traque.game.pad .tq-dice-btn.pad-dice { position: static; transform: none; font-size: 22px; padding: 18px 30px; animation: pop .35s both; }
+.pad-news { padding: 12px 16px; border-radius: 18px; background: linear-gradient(180deg, #ffd54a, #f0a800); color: #3d2400; font-weight: 800; text-align: center; animation: pop .3s both; }
+.pad-bag { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 22px; background: #ffffff0a; }
+.pad-bag h3 { margin: 0; font: 900 18px var(--display); display: flex; justify-content: space-between; align-items: baseline; }
+.pad-bag h3 small, .pad-bag p { font-size: 13px; font-weight: 700; margin: 0; }
+.pad-item { display: flex; align-items: center; gap: 10px; }
+.pad-item .tq-obj { width: 44px; height: 44px; flex: none; }
+.pad-item > span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.pad-item > span small { font-size: 12px; color: #d6c9f7; }
+.pad-hint { text-align: center; font-size: 12px; }
+.tq-pad .tq-reacts.inline { position: static; justify-content: space-between; }
+.pad-board { align-self: center; margin-top: auto; }
+.traque.game.pad .tq-quiz-wrap { top: 0; align-items: center; padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); background: #0b0620ee; }
